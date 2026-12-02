@@ -1010,7 +1010,7 @@
 import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { Search, Sparkles } from "lucide-react";
+import { Search } from "lucide-react";
 import { useSearchPopup } from "../../components/SearchPopup";
 
 import backgroundVideo from '../../assets/videos/bg home.mp4';
@@ -1085,19 +1085,6 @@ const HeroSection = () => {
           initial="hidden"
           animate="visible"
         >
-          {/* Badge */}
-          <motion.div
-            variants={itemVariants}
-            className="inline-flex items-center gap-3 px-4 py-2.5 mb-7 rounded-full border border-[#63E1FA]/25 bg-slate-950/35 shadow-[0_10px_35px_rgba(0,0,0,0.18)] backdrop-blur-xl"
-          >
-            <span className="grid h-7 w-7 place-items-center rounded-full bg-[#2AD5F5]/15 ring-1 ring-[#63E1FA]/25">
-              <Sparkles size={14} className="text-[#63E1FA]" />
-            </span>
-            <span className={`text-[10px] md:text-[11px] font-bold text-white/90 ${isRtl ? "tracking-normal" : "uppercase tracking-[0.16em]"}`}>
-              {t("hero.badge", { defaultValue: t("interface.the_arab_platform_for_innovation_and_scientific_research", { defaultValue: isRtl ? "المنصة العربية الأولى للابتكار والبحث العلمي" : "The Arab platform for innovation and scientific research" }) })}
-            </span>
-          </motion.div>
-
           {/* Titre éditorial */}
           <motion.h1 
             ref={titleRef}
