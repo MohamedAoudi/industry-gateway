@@ -1,9 +1,13 @@
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Newspaper } from "lucide-react";
 
-const newsItems = [
+import apiAdmin from "../../../api/apiAdmin";
+import MediaLocationLabel from "../../../components/MediaLocationLabel";
+
+const fallbackNewsItems = [
   {
     id: 1,
     date: "2026-06-15T10:00:00Z",
@@ -24,6 +28,27 @@ const newsItems = [
 const LatestNewsSection = () => {
   const { t, i18n } = useTranslation();
   const isRtl = i18n.dir() === "rtl";
+  const [publishedNews, setPublishedNews] = useState(null);
+
+  useEffect(() => {
+    let mounted = true;
+    apiAdmin.get("/media-items", { params: { category: "news" } })
+      .then(({ data }) => {
+        if (mounted) setPublishedNews((data.data ?? []).slice(0, 3).map((item) => ({
+          ...item,
+          locationAr: item.location_ar,
+          locationEn: item.location_en,
+          image: item.image_url,
+        })));
+      })
+      .catch(() => { if (mounted) setPublishedNews(null); });
+    return () => { mounted = false; };
+  }, []);
+
+  const newsItems = publishedNews?.length ? publishedNews : fallbackNewsItems;
+  const localized = (item, field) => isRtl
+    ? item[`${field}_ar`] || item[`${field}_en`]
+    : item[`${field}_en`] || item[`${field}_ar`];
 
   return (
     <section dir={isRtl ? "rtl" : "ltr"} className="relative overflow-hidden bg-slate-50 py-20 md:py-28">
@@ -73,8 +98,8 @@ const LatestNewsSection = () => {
               <Link to="/mediaCenter" className="flex h-full flex-col">
                 <div className="relative h-56 overflow-hidden bg-slate-200">
                   <img
-                    src={item.image}
-                    alt={t(`latest_news.items.n${item.id}.title`)}
+                    src={item.image || fallbackNewsItems[index % fallbackNewsItems.length].image}
+                    alt={(localized(item, "title") || t(`latest_news.items.n${item.id}.title`))}
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
@@ -85,11 +110,18 @@ const LatestNewsSection = () => {
                 </div>
 
                 <div className="flex flex-1 flex-col p-6">
+                  {(item.locationAr || item.locationEn) && (
+                    <MediaLocationLabel
+                      item={item}
+                      location={localized(item, "location")}
+                      className="mb-3 w-fit rounded-full border border-[#A1EDFF] bg-[#ECFCFF] px-3 py-1.5 text-[#007A94]"
+                    />
+                  )}
                   <h3 className="text-xl font-black leading-8 text-slate-900 transition-colors group-hover:text-[#007A94]">
-                    {t(`latest_news.items.n${item.id}.title`)}
+                    {(localized(item, "title") || t(`latest_news.items.n${item.id}.title`))}
                   </h3>
                   <p className="mt-3 line-clamp-3 text-sm leading-7 text-slate-500">
-                    {t(`latest_news.items.n${item.id}.description`)}
+                    {(localized(item, "description") ?? t(`latest_news.items.n${item.id}.description`))}
                   </p>
                   <span className="mt-auto flex items-center gap-2 pt-6 text-xs font-black uppercase tracking-[0.14em] text-[#007A94]">
                     {t("latest_news.read_more")}

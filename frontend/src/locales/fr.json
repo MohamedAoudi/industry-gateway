@@ -60,6 +60,8 @@
     "search_placeholder": "Recherche",
     "search_label": "Rechercher",
     "search_btn": "Rechercher",
+    "category_label": "Catégorie",
+    "all_categories": "Toutes les catégories",
     "country_label": "Pays",
     "select_country": "Choisir un pays",
     "select_country_all": "Tous les pays",

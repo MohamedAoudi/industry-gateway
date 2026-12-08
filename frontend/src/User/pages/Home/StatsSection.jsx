@@ -160,7 +160,7 @@ const StatsSection = () => {
           className="mb-6 flex flex-col gap-6 md:mb-7 md:flex-row md:items-end md:justify-between"
         >
           <div className="max-w-2xl">
-            <h2 className="text-3xl font-black tracking-tight text-slate-900 md:text-5xl">
+            <h2 className="py-1 text-3xl font-black leading-normal tracking-tight text-slate-900 md:text-5xl md:leading-normal">
               {t("stats.title")}
             </h2>
           </div>
@@ -176,18 +176,18 @@ const StatsSection = () => {
           key={i18n.language}
           modules={[Autoplay, Pagination]}
           spaceBetween={18}
-          slidesPerView={1.08}
+          slidesPerView={1}
           loop
           grabCursor
           autoplay={{ delay: 3200, disableOnInteraction: false, pauseOnMouseEnter: true }}
           pagination={{ clickable: true }}
           breakpoints={{
-            640: { slidesPerView: 1.8 },
-            768: { slidesPerView: 2.35 },
-            1024: { slidesPerView: 3.1 },
-            1280: { slidesPerView: 3.75 },
+            640: { slidesPerView: 2 },
+            768: { slidesPerView: 2 },
+            1024: { slidesPerView: 3 },
+            1280: { slidesPerView: 4 },
           }}
-          className="stats-swiper !overflow-visible !pb-14"
+          className="stats-swiper !overflow-hidden !pb-14"
         >
           {stats.map((stat, index) => {
             const value = counts[stat.key] ?? 0;
@@ -222,7 +222,7 @@ const StatsSection = () => {
                           {!hasError && <span className="pb-1 text-[10px] font-bold text-[#ECFCFF]/80">{t("stats.entries")}</span>}
                         </div>
                       )}
-                      <p className="max-w-sm text-base font-bold leading-6 text-white">
+                      <p className="w-full max-w-sm whitespace-normal break-words text-base font-bold leading-7 text-white">
                         {stat.label}
                       </p>
                     </div>

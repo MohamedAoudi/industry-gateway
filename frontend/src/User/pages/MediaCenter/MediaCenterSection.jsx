@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import apiAdmin from "../../../api/apiAdmin";
 import Pagination from "../../../components/Pagination";
+import LocationLabel from "../../../components/MediaLocationLabel";
 
 const tabs = [
   { id: "news", labelKey: "submenu.media_center.news", icon: Newspaper },
@@ -27,54 +28,6 @@ const tabs = [
   { id: "competitions", labelKey: "submenu.media_center.competitions_prizes", icon: Trophy },
   { id: "stories", labelKey: "submenu.media_center.success_stories", icon: Sparkles },
 ];
-
-const countryAliases = [
-  { code: "ae", names: ["united arab emirates", "uae", "الإمارات"] },
-  { code: "sa", names: ["saudi arabia", "السعودية"] },
-  { code: "eg", names: ["egypt", "مصر"] },
-  { code: "ma", names: ["morocco", "المغرب"] },
-  { code: "jo", names: ["jordan", "الأردن"] },
-  { code: "bh", names: ["bahrain", "البحرين"] },
-  { code: "tn", names: ["tunisia", "تونس", "التونسية"] },
-  { code: "dz", names: ["algeria", "الجزائر"] },
-  { code: "dj", names: ["djibouti", "جيبوتي"] },
-  { code: "sd", names: ["sudan", "السودان"] },
-  { code: "sy", names: ["syria", "سوريا", "السورية"] },
-  { code: "so", names: ["somalia", "الصومال"] },
-  { code: "iq", names: ["iraq", "العراق"] },
-  { code: "om", names: ["oman", "عمان", "عُمان"] },
-  { code: "ps", names: ["palestine", "فلسطين"] },
-  { code: "qa", names: ["qatar", "قطر"] },
-  { code: "kw", names: ["kuwait", "الكويت"] },
-  { code: "lb", names: ["lebanon", "لبنان", "اللبنانية"] },
-  { code: "ly", names: ["libya", "ليبيا"] },
-  { code: "mr", names: ["mauritania", "موريتانيا", "الموريتانية"] },
-  { code: "ye", names: ["yemen", "اليمن", "اليمنية"] },
-];
-
-const getCountryFlagUrl = (item) => {
-  const location = `${item.locationEn ?? ""} ${item.locationAr ?? ""}`.toLocaleLowerCase();
-  const country = countryAliases.find(({ names }) => names.some((name) => location.includes(name)));
-  return country ? `https://flagcdn.com/w40/${country.code}.png` : null;
-};
-
-const LocationLabel = ({ item, location, className = "text-[#007A94]" }) => {
-  const flagUrl = getCountryFlagUrl(item);
-
-  return (
-    <span className={`inline-flex items-center gap-2 text-xs font-bold ${className}`}>
-      <MapPin size={14} />
-      {flagUrl && (
-        <img
-          src={flagUrl}
-          alt=""
-          className="h-4 w-6 rounded-sm border border-slate-200 object-cover shadow-sm"
-        />
-      )}
-      <span>{location}</span>
-    </span>
-  );
-};
 
 const PdfCover3D = ({ url, thumbnailUrl, title }) => {
   if (!url || !thumbnailUrl) {
@@ -224,8 +177,8 @@ const MediaCenterSection = () => {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [newsTypeFilter, setNewsTypeFilter] = useState("all");
-  const [selectedEvent, setSelectedEvent] = useState(null);
-  const eventDialogRef = useRef(null);
+  const [selectedMediaItem, setSelectedMediaItem] = useState(null);
+  const mediaDialogRef = useRef(null);
   const pendingFocusRef = useRef(null);
   const handledFocusRef = useRef("");
   const resultsRef = useRef(null);
@@ -234,8 +187,8 @@ const MediaCenterSection = () => {
   const CurrentIcon = currentTab.icon;
 
   useEffect(() => {
-    if (!selectedEvent) return;
-    const dialog = eventDialogRef.current;
+    if (!selectedMediaItem) return;
+    const dialog = mediaDialogRef.current;
     const previousOverflow = document.body.style.overflow;
     dialog.showModal();
     document.body.style.overflow = "hidden";
@@ -243,7 +196,7 @@ const MediaCenterSection = () => {
       dialog.close();
       document.body.style.overflow = previousOverflow;
     };
-  }, [selectedEvent]);
+  }, [selectedMediaItem]);
 
   useEffect(() => {
     let mounted = true;
@@ -433,7 +386,14 @@ const MediaCenterSection = () => {
             {!loading && displayedItems.length > 0 && activeTab === "news" && (
               <div className="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {paginatedItems.map((item) => (
-                  <article id={`media-item-${item.id}`} key={item.id} className={`group flex h-full min-w-0 scroll-mt-28 flex-col overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-[0_15px_45px_rgba(15,23,42,0.06)] transition-all duration-500 hover:-translate-y-1 hover:border-[#63E1FA] hover:shadow-[0_24px_55px_rgba(0,201,242,0.13)] ${focusClass(item)}`}>
+                  <article id={`media-item-${item.id}`} key={item.id} className={`group relative flex h-full min-w-0 scroll-mt-28 flex-col overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-[0_15px_45px_rgba(15,23,42,0.06)] transition-all duration-500 hover:-translate-y-1 hover:border-[#63E1FA] hover:shadow-[0_24px_55px_rgba(0,201,242,0.13)] ${focusClass(item)}`}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedMediaItem({ ...item, category: "news" })}
+                      aria-haspopup="dialog"
+                      aria-label={getTitle(item)}
+                      className="absolute inset-0 z-10 rounded-[1.75rem] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#00C9F2]"
+                    />
                     <div className="relative h-72 shrink-0 overflow-hidden bg-slate-200">
                       <img src={item.image} alt={getTitle(item)} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 to-transparent" />
@@ -478,7 +438,7 @@ const MediaCenterSection = () => {
                         <LocationLabel item={item} location={getLocation(item)} />
                         <h3 className="mt-4 text-2xl font-black leading-9 text-slate-900">{getTitle(item)}</h3>
                         <p className="mt-3 line-clamp-3 text-sm leading-7 text-slate-500">{getDescription(item)}</p>
-                        <button type="button" onClick={() => setSelectedEvent(item)} aria-haspopup="dialog" className="mt-auto inline-flex items-center gap-2 self-start pt-5 text-sm font-bold text-[#007A94] hover:text-[#006176]">
+                        <button type="button" onClick={() => setSelectedMediaItem(item)} aria-haspopup="dialog" className="mt-auto inline-flex items-center gap-2 self-start pt-5 text-sm font-bold text-[#007A94] hover:text-[#006176]">
                           {t("media_page.read_more")}
                           <ArrowLeft size={15} className={isRtl ? "" : "rotate-180"} />
                         </button>
@@ -613,28 +573,28 @@ const MediaCenterSection = () => {
           <Pagination page={currentPage} totalPages={totalPages} onPageChange={changePage} className="mt-8 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" />
         )}
       </main>
-      {selectedEvent && (
+      {selectedMediaItem && (
         <dialog
-          ref={eventDialogRef}
-          aria-labelledby="event-details-title"
-          onCancel={() => setSelectedEvent(null)}
-          onClose={() => setSelectedEvent(null)}
-          onClick={(event) => { if (event.target === event.currentTarget) setSelectedEvent(null); }}
+          ref={mediaDialogRef}
+          aria-labelledby="media-details-title"
+          onCancel={() => setSelectedMediaItem(null)}
+          onClose={() => setSelectedMediaItem(null)}
+          onClick={(event) => { if (event.target === event.currentTarget) setSelectedMediaItem(null); }}
           dir={isRtl ? "rtl" : "ltr"}
           className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-3xl border border-[#D0F6FF] bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-950/60 backdrop:backdrop-blur-sm"
         >
           <div className="flex items-start justify-between gap-5 border-b border-slate-100 p-6">
-            <h2 id="event-details-title" className="text-xl font-black leading-8">{getTitle(selectedEvent)}</h2>
-            <button type="button" onClick={() => setSelectedEvent(null)} aria-label={t("interface.close", { defaultValue: isRtl ? "إغلاق" : "Close" })} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200"><X size={20} /></button>
+            <h2 id="media-details-title" className="text-xl font-black leading-8">{getTitle(selectedMediaItem)}</h2>
+            <button type="button" onClick={() => setSelectedMediaItem(null)} aria-label={t("interface.close", { defaultValue: isRtl ? "إغلاق" : "Close" })} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200"><X size={20} /></button>
           </div>
           <div className="space-y-6 p-6">
-            {selectedEvent.image && <img src={selectedEvent.image} alt="" className="max-h-72 w-full rounded-2xl object-cover" />}
-            {selectedEvent.date && <div className="flex items-center gap-2 text-sm font-bold text-[#007A94]"><CalendarDays size={17} />{formatDate(selectedEvent.date)}</div>}
-            {getLocation(selectedEvent) && <LocationLabel item={selectedEvent} location={getLocation(selectedEvent)} />}
-            <p className="whitespace-pre-line break-words text-sm leading-8 text-slate-600">{getDescription(selectedEvent)}</p>
-            {/^https?:\/\//i.test(selectedEvent.external_url || "") && (
-              <a href={selectedEvent.external_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-[#007A94] px-5 py-3 text-sm font-bold text-white hover:bg-[#006176]">
-                {t("media_page.event_link", { defaultValue: isRtl ? "رابط الفعالية" : "Visit event website" })}<ExternalLink size={16} />
+            {selectedMediaItem.image && <img src={selectedMediaItem.image} alt="" className="max-h-72 w-full rounded-2xl object-cover" />}
+            {selectedMediaItem.date && <div className="flex items-center gap-2 text-sm font-bold text-[#007A94]"><CalendarDays size={17} />{formatDate(selectedMediaItem.date)}</div>}
+            {getLocation(selectedMediaItem) && <LocationLabel item={selectedMediaItem} location={getLocation(selectedMediaItem)} />}
+            <p className="whitespace-pre-line break-words text-sm leading-8 text-slate-600">{getDescription(selectedMediaItem)}</p>
+            {/^https?:\/\//i.test(selectedMediaItem.external_url || "") && (
+              <a href={selectedMediaItem.external_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-[#007A94] px-5 py-3 text-sm font-bold text-white hover:bg-[#006176]">
+                {selectedMediaItem.category === "news" ? t("media_page.read_more") : t("media_page.event_link", { defaultValue: isRtl ? "رابط الفعالية" : "Visit event website" })}<ExternalLink size={16} />
               </a>
             )}
           </div>

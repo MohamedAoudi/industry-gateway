@@ -5,8 +5,7 @@
 backend/storage/app/private/
 .local/
 
-**/.env
-**/.env.*
+**/.env*
 !**/.env.example
 !**/.env.sample
 !**/.env.template
@@ -14,3 +13,4 @@ backend/storage/app/private/
 !**/storage/logs/.gitignore
 *.log
 **/__pycache__/
+frontend/.build-check/

@@ -1,9 +1,10 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { Search, ChevronDown, MapPin, ArrowLeft, Check, X } from "lucide-react";
+import { Search, Database, ChevronDown, MapPin, ArrowLeft, Check, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import apiAdmin from "../../api/apiAdmin";
+import { databaseCategories } from "../../data/databaseCategories";
 
 const SearchContext = createContext(null);
 export const useSearchPopup = () => useContext(SearchContext);
@@ -38,6 +39,7 @@ export const SearchPopupProvider = ({ children }) => {
   const navigate = useNavigate();
 
   const [selectedCountry, setSelectedCountry] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [countries, setCountries] = useState(fallbackCountries);
 
@@ -102,7 +104,7 @@ export const SearchPopupProvider = ({ children }) => {
 
   const handleSearch = (e) => {
     e.preventDefault();
-    const params = new URLSearchParams({ category: "all" });
+    const params = new URLSearchParams({ category: selectedCategory });
     const query = searchQuery.trim();
     if (query) params.set("q", query);
     if (currentSelectedCountryObj) {
@@ -164,6 +166,25 @@ export const SearchPopupProvider = ({ children }) => {
                   />
                 </div>
               </div>
+
+              <label className="group/field flex min-h-[64px] items-center gap-3 rounded-2xl border border-transparent bg-slate-50/90 px-4 py-2.5 transition-all focus-within:border-[#2AD5F5]/50 focus-within:bg-white hover:border-slate-200">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#ECFCFF] text-[#00C9F2]">
+                  <Database size={18} />
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col text-start">
+                  <span className="mb-0.5 text-[9px] font-extrabold uppercase tracking-[0.12em] text-slate-400">{t("hero.category_label")}</span>
+                  <select
+                    value={selectedCategory}
+                    onChange={(event) => { setSelectedCategory(event.target.value); setActiveDropdown(null); }}
+                    className="w-full min-w-0 border-none bg-transparent py-1 text-sm font-bold text-slate-800 outline-none focus:ring-0"
+                  >
+                    <option value="all">{t("hero.all_categories")}</option>
+                    {databaseCategories.map((category) => (
+                      <option key={category.key} value={category.key}>{t(category.labelKey)}</option>
+                    ))}
+                  </select>
+                </span>
+              </label>
 
               {/* Champ 2 : Pays */}
               <div className="relative md:min-w-[160px]">
