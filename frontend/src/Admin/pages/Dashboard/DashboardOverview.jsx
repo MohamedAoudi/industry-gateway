@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   Building2,
+  ClipboardList,
   Database,
   Factory,
   FileBadge,
@@ -27,7 +28,7 @@ import {
 } from "recharts";
 import apiAdmin from "../../../api/apiAdmin";
 
-const chartColors = ["#00C9F2", "#2563eb", "#7c3aed", "#d97706", "#e11d48", "#0891b2"];
+const chartColors = ["#00C9F2", "#2563eb", "#7c3aed", "#d97706", "#e11d48", "#0891b2", "#059669", "#ea580c"];
 
 const emptyStats = {
   research_innovation_ai: 0,
@@ -109,14 +110,28 @@ const DashboardOverview = () => {
       href: "/admin/research-database/industrial-institutions",
       style: "bg-cyan-50 text-cyan-700",
     },
+    {
+      key: "incubators_technology_labs",
+      label: t("submenu.database.incubators_technology_poles_laboratories"),
+      icon: FlaskConical,
+      href: "/admin/research-database/incubators-technology-labs",
+      style: "bg-emerald-50 text-emerald-700",
+    },
+    {
+      key: "programs_initiatives_strategies",
+      label: t("submenu.database.programs_initiatives_strategies"),
+      icon: ClipboardList,
+      href: "/admin/research-database/programs-initiatives-strategies",
+      style: "bg-orange-50 text-orange-700",
+    },
   ], [t]);
 
   const maxValue = Math.max(1, ...cards.map((card) => Number(stats[card.key]) || 0));
   const totalRecords = cards.reduce((total, card) => total + (Number(stats[card.key]) || 0), 0);
   const chartData = useMemo(() => {
     const shortLabels = isRtl
-      ? ["البحث والابتكار", "الجامعات", "الملكية الصناعية", "الخبراء", "الجهات الداعمة", "المؤسسات الصناعية"]
-      : ["Research", "Universities", "Patents", "Experts", "Support bodies", "Industry"];
+      ? ["البحث والابتكار", "الجامعات", "الملكية الصناعية", "الخبراء", "الجهات الداعمة", "المؤسسات الصناعية", "\u0627\u0644\u062d\u0627\u0636\u0646\u0627\u062a \u0648\u0627\u0644\u0645\u062e\u062a\u0628\u0631\u0627\u062a", "\u0627\u0644\u0628\u0631\u0627\u0645\u062c \u0648\u0627\u0644\u0645\u0628\u0627\u062f\u0631\u0627\u062a"]
+      : ["Research", "Universities", "Patents", "Experts", "Support bodies", "Industry", "Incubators & labs", "Programs & initiatives"];
 
     return cards.map((card, index) => ({
       name: shortLabels[index],
@@ -172,7 +187,7 @@ const DashboardOverview = () => {
         </div>
       )}
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map(({ key, label, icon: Icon, href, style }) => (
           <Link
             key={key}

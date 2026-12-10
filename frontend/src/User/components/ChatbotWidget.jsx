@@ -147,7 +147,7 @@ const ChatbotWidget = () => {
   };
 
   return (
-    <div dir={isRtl ? "rtl" : "ltr"} className={`fixed bottom-6 z-[80] ${isRtl ? "right-5" : "left-5"} sm:bottom-8 ${isRtl ? "sm:right-8" : "sm:left-8"}`}>
+    <div dir={isRtl ? "rtl" : "ltr"} className={`fixed bottom-6 z-[80] ${isRtl ? "left-5" : "right-5"} sm:bottom-8 ${isRtl ? "sm:left-8" : "sm:right-8"}`}>
       {isOpen && (
         <section
           role="dialog"

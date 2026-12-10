@@ -304,9 +304,11 @@ const CountryDatabase = () => {
                     className="h-8 w-11 rounded-md object-cover shadow-sm"
                   />
                   <span className="mt-2 text-xs font-extrabold sm:text-sm">{t(`countries.${country.code}`, { defaultValue: country[language] })}</span>
-                  <strong className="mt-1 text-lg font-black text-[#007A94]">
-                    {loading ? "—" : countryCounts[country.code] || 0}
-                  </strong>
+                  {!loading && (
+                    <strong className="mt-1 text-lg font-black text-[#007A94]">
+                      {countryCounts[country.code] || 0}
+                    </strong>
+                  )}
                 </button>
               ))}
             </div>

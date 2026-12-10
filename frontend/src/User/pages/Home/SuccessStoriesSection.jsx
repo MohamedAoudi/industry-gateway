@@ -1,3 +1,4 @@
+import SectionArrow from "./SectionArrow";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
@@ -60,9 +61,12 @@ const RegistrationGuide = () => {
             <Sparkles size={14} />
             {t("registration_guide.eyebrow")}
           </span>
-          <h2 className="text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
-            {t("registration_guide.title")}
+          <div className="flex items-center gap-3 justify-center">
+<h2 className="text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
+            <button type="button" onClick={() => setShowRegistration(true)} className="rounded-sm text-inherit transition-colors hover:text-[#63E1FA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00C9F2]">{t("registration_guide.title")}</button>
           </h2>
+<SectionArrow onClick={() => setShowRegistration(true)} label={t("registration_guide.title")} />
+</div>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-slate-300">
             {t("registration_guide.subtitle")}
           </p>

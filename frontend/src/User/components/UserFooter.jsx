@@ -175,14 +175,14 @@ const UserFooter = () => {
         <div className="grid gap-12 pb-12 pt-14 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-5">
             <div className="inline-flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-3 backdrop-blur-sm">
-              <button
-                type="button"
+              <Link
+                to="/"
                 onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}
-                aria-label={t("interface.back_to_top", { defaultValue: isRtl ? "العودة إلى أعلى الصفحة" : i18n.language === "fr" ? "Retour en haut de la page" : "Back to top" })}
+                aria-label={t("menu.home")}
                 className="rounded-xl bg-white p-2 transition-transform hover:scale-105"
               >
                 <img src={getPortalLogo(i18n.language, true)} alt={getPortalLogoAlt(i18n.language)} className="h-14 w-auto max-w-full object-contain" />
-              </button>
+              </Link>
               <span className="h-12 w-px bg-white/15" />
               <a href="https://www.aidsmo.org" target="_blank" rel="noreferrer" aria-label="AIDSMO" className="grid h-[4.5rem] w-[4.5rem] shrink-0 place-items-center rounded-xl bg-white p-1.5 shadow-sm transition-transform hover:scale-105">
                 <img src={aidsmoLogo} alt="AIDSMO" className="h-full w-full object-contain" />

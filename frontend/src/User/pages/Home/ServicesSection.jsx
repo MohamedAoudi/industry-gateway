@@ -1,3 +1,4 @@
+import SectionArrow from "./SectionArrow";
 import { motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -81,9 +82,12 @@ const ServicesSection = () => {
             className="mx-auto w-full max-w-3xl text-center"
           >
 
-            <h2 id="home-services-title" className="text-2xl font-black leading-snug tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
-              {t("menu.services")}
+            <div className="flex items-center gap-3 justify-center">
+<h2 id="home-services-title" className="text-2xl font-black leading-snug tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
+              <Link to="/linkingresearcherscompanies" className="rounded-sm transition-colors hover:text-[#007A94] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00C9F2]">{t("menu.services")}</Link>
             </h2>
+<SectionArrow to="/linkingresearcherscompanies" label={t("menu.services")} />
+</div>
             <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-slate-600">
               {t("services_section.subtitle")}
             </p>

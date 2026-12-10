@@ -1,3 +1,4 @@
+import SectionArrow from "./SectionArrow";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
@@ -160,9 +161,12 @@ const StatsSection = () => {
           className="mb-6 flex flex-col gap-6 md:mb-7 md:flex-row md:items-end md:justify-between"
         >
           <div className="max-w-2xl">
-            <h2 className="py-1 text-3xl font-black leading-normal tracking-tight text-slate-900 md:text-5xl md:leading-normal">
-              {t("stats.title")}
+            <div className="flex items-center gap-3">
+<h2 className="py-1 text-3xl font-black leading-normal tracking-tight text-slate-900 md:text-5xl md:leading-normal">
+              <Link to="/countryDatabase" className="rounded-sm transition-colors hover:text-[#007A94] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00C9F2]">{t("stats.title")}</Link>
             </h2>
+<SectionArrow to="/countryDatabase" label={t("stats.title")} />
+</div>
           </div>
 
           {hasError && (

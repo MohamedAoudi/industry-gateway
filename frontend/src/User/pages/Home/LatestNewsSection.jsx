@@ -1,3 +1,4 @@
+import SectionArrow from "./SectionArrow";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
@@ -68,9 +69,12 @@ const LatestNewsSection = () => {
               <Newspaper size={14} />
               {t("menu.media_center")}
             </span>
-            <h2 className="text-4xl font-black tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
-              {t("latest_news.title")}
+            <div className="flex items-center gap-3">
+<h2 className="text-4xl font-black tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
+              <Link to="/mediaCenter" className="rounded-sm transition-colors hover:text-[#007A94] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00C9F2]">{t("latest_news.title")}</Link>
             </h2>
+<SectionArrow to="/mediaCenter" label={t("latest_news.title")} />
+</div>
             <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-500 md:text-base">
               {t("latest_news.subtitle")}
             </p>

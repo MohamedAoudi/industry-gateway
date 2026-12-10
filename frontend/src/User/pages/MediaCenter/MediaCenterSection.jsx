@@ -21,6 +21,14 @@ import apiAdmin from "../../../api/apiAdmin";
 import Pagination from "../../../components/Pagination";
 import LocationLabel from "../../../components/MediaLocationLabel";
 
+const mediaBackgrounds = {
+  news: '/images/media-news.jpg',
+  events: '/images/media-events.jpg',
+  releases: '/images/media-library.jpg',
+  competitions: '/images/media-awards.jpg',
+  stories: '/images/media-stories.jpg',
+};
+
 const tabs = [
   { id: "news", labelKey: "submenu.media_center.news", icon: Newspaper },
   { id: "events", labelKey: "submenu.media_center.events", icon: CalendarDays },
@@ -294,26 +302,31 @@ const MediaCenterSection = () => {
   return (
     <div dir={isRtl ? "rtl" : "ltr"} className="min-h-screen bg-[#F2FCFF]">
       <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-[#00313D] to-slate-950 pb-32 pt-20 text-white sm:pb-40 sm:pt-24">
+        {mediaBackgrounds[activeTab] ? (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            <img key={activeTab} src={mediaBackgrounds[activeTab]} alt="" className="h-full w-full object-cover object-center" />
+            <div className="absolute inset-0 bg-black/65" />
+          </div>
+        ) : (
+          <>
         <div className="pointer-events-none absolute inset-0 opacity-[0.035] [background-image:linear-gradient(white_1px,transparent_1px),linear-gradient(90deg,white_1px,transparent_1px)] [background-size:48px_48px]" />
         <div className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-[#2AD5F5]/20 blur-[100px]" />
         <div className="pointer-events-none absolute -right-40 bottom-0 h-96 w-96 rounded-full bg-[#2AD5F5]/15 blur-[110px]" />
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-[28rem] w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full border-[80px] border-white/[0.015]" />
+          </>
+        )}
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#2AD5F5]/70 to-transparent" />
 
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7 }}
-          className="relative mx-auto max-w-7xl px-6"
+          className="relative mx-auto max-w-7xl px-6 text-center"
         >
-          <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#63E1FA]/20 bg-[#2AD5F5]/10 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-[#63E1FA] backdrop-blur-sm">
-            <Newspaper size={14} />
-            {t("media_page.eyebrow")}
-          </span>
-          <h1 className="max-w-4xl text-5xl font-black leading-tight tracking-tight sm:text-6xl lg:text-7xl">
+          <h1 className="mx-auto max-w-4xl text-5xl font-black leading-tight tracking-tight sm:text-6xl lg:text-7xl">
             {t("menu.media_center")}
           </h1>
-          <p className="mt-6 max-w-3xl text-lg leading-9 text-[#ECFCFF]/70">
+          <p className="mx-auto mt-6 max-w-3xl text-lg leading-9 text-[#ECFCFF]/70">
             {t("media_page.subtitle")}
           </p>
         </motion.div>

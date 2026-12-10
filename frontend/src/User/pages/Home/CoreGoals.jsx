@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import SectionArrow from "./SectionArrow";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import {
@@ -47,9 +49,12 @@ const CoreGoals = () => {
               <Sparkles size={14} />
               {t("about_sections.goals.subtitle")}
             </span>
-            <h2 className="max-w-4xl text-2xl font-black leading-snug tracking-tight sm:text-3xl lg:text-4xl">
-              {t("about_sections.goals.title")}
+            <div className="flex items-center gap-3">
+<h2 className="max-w-4xl text-2xl font-black leading-snug tracking-tight sm:text-3xl lg:text-4xl">
+              <Link to="/about" className="rounded-sm transition-colors hover:text-[#007A94] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00C9F2]">{t("about_sections.goals.title")}</Link>
             </h2>
+<SectionArrow to="/about" label={t("about_sections.goals.title")} />
+</div>
           </motion.div>
 
         </div>
