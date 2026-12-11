@@ -43,7 +43,7 @@ class MediaItem extends Model
 
         return filter_var($this->pdf, FILTER_VALIDATE_URL)
             ? $this->pdf
-            : route('media-items.pdf', ['mediaItem' => $this->getKey()]);
+            : rtrim(config('app.url'), '/').route('media-items.pdf', ['mediaItem' => $this->getKey()], false);
     }
 
     public function getPdfThumbnailUrlAttribute(): ?string
@@ -52,6 +52,6 @@ class MediaItem extends Model
             return null;
         }
 
-        return route('media-items.pdf-thumbnail', ['mediaItem' => $this->getKey()]);
+        return rtrim(config('app.url'), '/').route('media-items.pdf-thumbnail', ['mediaItem' => $this->getKey()], false);
     }
 }

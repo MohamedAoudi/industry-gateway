@@ -490,8 +490,18 @@ const MediaCenterSection = () => {
 
                       <h3 className="mt-6 text-2xl font-black leading-10 text-slate-950 transition-colors group-hover:text-[#006176]">{getTitle(item)}</h3>
                       <p className="mt-4 line-clamp-4 text-sm leading-8 text-slate-500">{getDescription(item)}</p>
+                      <button type="button" onClick={() => setSelectedMediaItem({ ...item, category: "releases" })} aria-haspopup="dialog" className="mb-5 mt-3 inline-flex items-center gap-2 self-start text-sm font-bold text-[#007A94] hover:text-[#006176]">
+                        {t("media_page.read_more")}
+                        <ArrowLeft size={15} className={isRtl ? "" : "rotate-180"} />
+                      </button>
 
-                      <div className="mt-auto border-t border-slate-100 pt-6">
+                      <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-slate-100 pt-6">
+                        {/^https?:\/\//i.test(item.external_url || "") && (
+                          <a href={item.external_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-[#007A94] px-5 py-3 text-xs font-black text-white hover:bg-[#006176]">
+                            {isRtl ? "زيارة الرابط" : locale.startsWith("fr") ? "Visiter le lien" : "Visit link"}
+                            <ExternalLink size={16} />
+                          </a>
+                        )}
                         {item.pdf ? (
                           <a href={item.pdf} target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 rounded-xl bg-slate-950 px-5 py-3 text-xs font-black text-white shadow-lg transition-all hover:bg-[#00C9F2] hover:shadow-[#00C9F2]/20">
                             <BookOpen size={16} />
@@ -607,7 +617,7 @@ const MediaCenterSection = () => {
             <p className="whitespace-pre-line break-words text-sm leading-8 text-slate-600">{getDescription(selectedMediaItem)}</p>
             {/^https?:\/\//i.test(selectedMediaItem.external_url || "") && (
               <a href={selectedMediaItem.external_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-[#007A94] px-5 py-3 text-sm font-bold text-white hover:bg-[#006176]">
-                {selectedMediaItem.category === "news" ? t("media_page.read_more") : t("media_page.event_link", { defaultValue: isRtl ? "رابط الفعالية" : "Visit event website" })}<ExternalLink size={16} />
+                {selectedMediaItem.category === "releases" ? (isRtl ? "زيارة الرابط" : locale.startsWith("fr") ? "Visiter le lien" : "Visit link") : selectedMediaItem.category === "news" ? t("media_page.read_more") : t("media_page.event_link", { defaultValue: isRtl ? "رابط الفعالية" : "Visit event website" })}<ExternalLink size={16} />
               </a>
             )}
           </div>

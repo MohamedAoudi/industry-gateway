@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight, Eye, EyeOff, FileUp, ImagePlus, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Eye, EyeOff, ExternalLink, FileUp, ImagePlus, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 import apiAdmin from "../../../api/apiAdmin";
 import { arabCountries as countries } from "../../../data/arabCountries";
@@ -158,7 +158,7 @@ const ManageMediaCenter = ({ lockedCategory }) => {
         <div className="grid gap-4 lg:grid-cols-2">
           {paginatedItems.map((item) => <article key={item.id} className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             {item.category === "releases" ? <AdminPdfCover item={item} /> : <div className="grid h-20 w-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#ECFCFF] text-[#007A94]">{item.image_url ? <img src={item.image_url} alt="" className="h-full w-full object-cover" /> : <CalendarDays size={24} />}</div>}
-            <div className="min-w-0 flex-1"><div className="flex justify-between gap-2"><h2 className="font-black text-slate-900">{item.title_ar}</h2><span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ${item.is_published ? "bg-[#ECFCFF] text-[#007A94]" : "bg-slate-100 text-slate-500"}`}>{item.is_published ? <Eye size={12} /> : <EyeOff size={12} />}</span></div>{item.category === "news" && <span className="mt-2 inline-flex rounded-full bg-[#ECFCFF] px-2.5 py-1 text-[11px] font-black text-[#007A94]">{item.news_type === "related" ? "أخبار ذات علاقة" : "أخبار المنظمة"}</span>}<p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-500">{item.description_ar || "بدون وصف"}</p><div className="mt-4 flex flex-wrap gap-2">{item.category === "releases" && item.pdf && <button type="button" onClick={() => viewPdf(item)} className="inline-flex items-center gap-2 rounded-lg bg-[#ECFCFF] px-3 py-2 text-xs font-black text-[#007A94] hover:bg-[#D0F6FF]"><Eye size={15} /> عرض PDF</button>}<button onClick={() => openEdit(item)} className="rounded-lg bg-slate-100 p-2 text-slate-600 hover:text-[#007A94]"><Pencil size={15} /></button><button onClick={() => remove(item)} className="rounded-lg bg-red-50 p-2 text-red-600"><Trash2 size={15} /></button></div></div>
+            <div className="min-w-0 flex-1"><div className="flex justify-between gap-2"><h2 className="font-black text-slate-900">{item.title_ar}</h2><span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ${item.is_published ? "bg-[#ECFCFF] text-[#007A94]" : "bg-slate-100 text-slate-500"}`}>{item.is_published ? <Eye size={12} /> : <EyeOff size={12} />}</span></div>{item.category === "news" && <span className="mt-2 inline-flex rounded-full bg-[#ECFCFF] px-2.5 py-1 text-[11px] font-black text-[#007A94]">{item.news_type === "related" ? "أخبار ذات علاقة" : "أخبار المنظمة"}</span>}<MediaDescription item={item} /><div className="mt-4 flex flex-wrap gap-2">{item.category === "releases" && item.pdf && <button type="button" onClick={() => viewPdf(item)} className="inline-flex items-center gap-2 rounded-lg bg-[#ECFCFF] px-3 py-2 text-xs font-black text-[#007A94] hover:bg-[#D0F6FF]"><Eye size={15} /> عرض PDF</button>}<button onClick={() => openEdit(item)} className="rounded-lg bg-slate-100 p-2 text-slate-600 hover:text-[#007A94]"><Pencil size={15} /></button><button onClick={() => remove(item)} className="rounded-lg bg-red-50 p-2 text-red-600"><Trash2 size={15} /></button></div></div>
           </article>)}
         </div>
       )}
@@ -185,6 +185,18 @@ const ManageMediaCenter = ({ lockedCategory }) => {
         )}
         <label className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3"><input type="checkbox" checked={form.is_published} onChange={(e) => setForm({ ...form, is_published: e.target.checked })} className="h-5 w-5 accent-[#00C9F2]" /><span className="text-sm font-bold">نشر المحتوى للزوار</span></label>
       </div><div className="mt-6 flex justify-end gap-3"><button type="button" onClick={closeForm} className="rounded-xl border px-5 py-3 text-sm font-bold">إلغاء</button><button disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-[#00C9F2] px-6 py-3 text-sm font-black text-white">{saving && <Loader2 size={17} className="animate-spin" />} حفظ</button></div></form></div>}
+    </div>
+  );
+};
+const MediaDescription = ({ item }) => {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <div className="mt-2">
+      <p className={`${expanded ? "whitespace-pre-wrap break-words" : "line-clamp-2"} text-sm leading-6 text-slate-500`}>{item.description_ar || "بدون وصف"}</p>
+      <div className="mt-2 flex flex-wrap gap-3">
+        {item.description_ar && <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} className="text-xs font-black text-[#007A94] hover:text-[#004C5D]">{expanded ? "عرض أقل" : "المزيد"}</button>}
+        {/^https?:\/\//i.test(item.external_url || "") && <a href={item.external_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-xs font-black text-[#007A94] hover:text-[#004C5D]"><ExternalLink size={15} /> زيارة الرابط</a>}
+      </div>
     </div>
   );
 };
