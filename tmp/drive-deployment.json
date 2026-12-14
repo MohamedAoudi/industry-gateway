@@ -1,0 +1,35 @@
+{
+  "release": "/home/aoudi/airip-drive-20261214T093239Z",
+  "stage": "/home/aoudi/airip-drive-20261214T093239Z/new",
+  "files": [
+    "backend/app/Http/Controllers/MediaItemController.php",
+    "backend/app/Http/Controllers/GoogleDriveController.php",
+    "backend/app/Models/GoogleDriveConnection.php",
+    "backend/app/Services/GoogleDriveService.php",
+    "backend/config/services.php",
+    "backend/routes/api.php",
+    "backend/routes/console.php",
+    "backend/database/migrations/2026_12_14_000001_create_google_drive_connections_table.php",
+    "frontend/src/Admin/pages/MediaCenter/ManageMediaCenter.jsx"
+  ],
+  "assets": [
+    "frontend/dist/assets/index-CGNZ3bCW.js"
+  ],
+  "storage_count": 695,
+  "existing": [
+    "backend/app/Http/Controllers/MediaItemController.php",
+    "backend/config/services.php",
+    "backend/routes/api.php",
+    "backend/routes/console.php",
+    "frontend/src/Admin/pages/MediaCenter/ManageMediaCenter.jsx"
+  ],
+  "verified": true,
+  "url": "https://airip.aidsmo.org",
+  "live_upload_http": 201,
+  "live_pdf_view_http": 302,
+  "test_records_and_files_removed": true,
+  "storage_verification": {
+    "storage_unchanged_after_live_test": true,
+    "storage_files": 695
+  }
+}

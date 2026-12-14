@@ -97,6 +97,17 @@ const ManageMediaCenter = ({ lockedCategory }) => {
   useEffect(() => { loadItems(); }, [category]);
   useEffect(() => { if (lockedCategory) setCategory(lockedCategory); }, [lockedCategory]);
   useEffect(() => { setPage(1); }, [category]);
+  useEffect(() => {
+    if (category !== "releases") return;
+    const url = new URL(window.location.href);
+    const result = url.searchParams.get("drive");
+    if (result) {
+      if (result === "connected") toast.success("تم ربط Google Drive. يمكنك الآن رفع الإصدارات من الموقع.");
+      else toast.error("لم يتم ربط Google Drive. أعد المحاولة ووافق على صلاحية رفع الملفات.");
+      url.searchParams.delete("drive");
+      window.history.replaceState(window.history.state, "", url);
+    }
+  }, [category]);
 
   const openCreate = () => { setEditingId(null); setForm({ ...emptyForm, category: lockedCategory ?? category }); setPreview(null); setPdfName(""); setShowForm(true); };
   const openEdit = (item) => {
@@ -106,6 +117,10 @@ const ManageMediaCenter = ({ lockedCategory }) => {
   };
   const closeForm = () => { if (!saving) { setShowForm(false); setEditingId(null); setPreview(null); } };
   const viewPdf = async (item) => {
+    if (/^https?:\/\//i.test(item.pdf || "")) {
+      window.open(item.pdf_url, "_blank", "noopener,noreferrer");
+      return;
+    }
     const pdfWindow = window.open("", "_blank");
     try {
       const { data } = await apiAdmin.get(`/media-items/${item.id}/pdf/admin`, { responseType: "blob" });
@@ -130,7 +145,7 @@ const ManageMediaCenter = ({ lockedCategory }) => {
     try {
       if (editingId) await apiAdmin.post(`/media-items/${editingId}`, payload);
       else await apiAdmin.post("/media-items", payload);
-      toast.success(editingId ? "تم تحديث المحتوى" : "تمت إضافة المحتوى"); closeForm(); await loadItems();
+      toast.success(editingId ? "تم تحديث المحتوى" : "تمت إضافة المحتوى"); setShowForm(false); setEditingId(null); setPreview(null); await loadItems();
     } catch (error) {
       const errors = error.response?.data?.errors;
       const message = errors ? Object.values(errors).flat()[0] : error.response?.data?.message;

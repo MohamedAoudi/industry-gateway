@@ -46,6 +46,7 @@ Route::get('/media-items', [MediaItemController::class, 'index']);
 Route::get('/media-items/{mediaItem}/pdf', [MediaItemController::class, 'showPublishedPdf'])->name('media-items.pdf');
 Route::get('/media-items/{mediaItem}/pdf-thumbnail', [MediaItemController::class, 'showPublishedPdfThumbnail'])->name('media-items.pdf-thumbnail');
 Route::get('/site-search', [SiteSearchController::class, 'index']);
+Route::get('/google-drive/callback', [\App\Http\Controllers\GoogleDriveController::class, 'callback'])->middleware('throttle:20,1');
 Route::post('/chatbot', [ChatbotController::class, 'reply'])->middleware('throttle:30,1');
 
 Route::get('/scientificResearchInnovationCenters', [ScientificResearchInnovationCentersController::class, 'index']);
@@ -89,6 +90,8 @@ Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureAccountIsActive::c
     Route::delete('/admin/users/{user}', [UserManagementController::class, 'destroy']);
 
     Route::get('/media-items/admin', [MediaItemController::class, 'adminIndex']);
+    Route::get('/google-drive/status', [\App\Http\Controllers\GoogleDriveController::class, 'status']);
+    Route::post('/google-drive/connect', [\App\Http\Controllers\GoogleDriveController::class, 'connect'])->middleware('throttle:10,1');
     Route::get('/media-items/{mediaItem}/pdf/admin', [MediaItemController::class, 'showAdminPdf']);
     Route::get('/media-items/{mediaItem}/pdf-thumbnail/admin', [MediaItemController::class, 'showAdminPdfThumbnail']);
     Route::post('/media-items', [MediaItemController::class, 'store']);

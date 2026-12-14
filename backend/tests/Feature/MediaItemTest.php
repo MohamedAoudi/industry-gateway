@@ -1,9 +1,11 @@
 <?php
 
+use App\Models\GoogleDriveConnection;
 use App\Models\MediaItem;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 
@@ -79,8 +81,18 @@ it('requires a type when creating news', function () {
     ])->assertUnprocessable()->assertJsonValidationErrors('news_type');
 });
 
-it('allows a supervisor to upload a PDF for a release', function () {
+it('uploads a release to Drive and stores only its link and cover locally', function () {
     Storage::fake('public');
+    config(['services.google.client_id' => 'client', 'services.google.client_secret' => 'secret']);
+    GoogleDriveConnection::create(['id' => 1, 'refresh_token' => 'refresh']);
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://oauth2.googleapis.com/token' => Http::response(['access_token' => 'access']),
+        'https://www.googleapis.com/upload/drive/v3/files?*' => Http::sequence()
+            ->push([], 200, ['Location' => 'https://www.googleapis.com/upload/drive/v3/files?session=123'])
+            ->push(['id' => 'example-file-id']),
+        'https://www.googleapis.com/drive/v3/files/*/permissions?*' => Http::response(['id' => 'permission']),
+    ]);
     $admin = User::create(['prenomUtilisateur' => 'Media', 'nomUtilisateur' => 'Admin', 'email' => 'release-admin@example.test', 'password' => bcrypt('password'), 'role' => 'superviseur']);
     Sanctum::actingAs($admin);
 
@@ -95,15 +107,15 @@ it('allows a supervisor to upload a PDF for a release', function () {
     $response->assertCreated()->assertJsonPath('data.title_ar', 'إصدار جديد');
     $path = MediaItem::query()->where('title_ar', 'إصدار جديد')->value('pdf');
     expect($path)->not->toBeNull();
-    Storage::disk('public')->assertExists($path);
+    expect($path)->toBe('https://drive.google.com/file/d/example-file-id/view');
+    expect(Storage::disk('public')->allFiles('media-center/releases'))->toBe([]);
+    Http::assertSentCount(4);
 
     $release = MediaItem::query()->where('title_ar', 'إصدار جديد')->firstOrFail();
     $this->get("/api/media-items/{$release->id}/pdf")
-        ->assertOk()
-        ->assertHeader('content-type', 'application/pdf');
+        ->assertRedirect('https://drive.google.com/file/d/example-file-id/view');
     $this->get("/api/media-items/{$release->id}/pdf/admin")
-        ->assertOk()
-        ->assertHeader('content-type', 'application/pdf');
+        ->assertRedirect('https://drive.google.com/file/d/example-file-id/view');
     $this->get("/api/media-items/{$release->id}/pdf-thumbnail")
         ->assertOk()
         ->assertHeader('content-type', 'image/jpeg');

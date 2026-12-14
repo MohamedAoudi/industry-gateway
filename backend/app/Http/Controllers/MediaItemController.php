@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\MediaItem;
+use App\Services\GoogleDriveService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -66,11 +67,11 @@ class MediaItemController extends Controller
     {
         $this->authorizeAdministrator($request);
         $data = $this->validated($request, true);
+        if ($request->hasFile('pdf')) {
+            $data['pdf'] = app(GoogleDriveService::class)->upload($request->file('pdf'));
+        }
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('media-center', 'public');
-        }
-        if ($request->hasFile('pdf')) {
-            $data['pdf'] = $request->file('pdf')->store('media-center/releases', 'public');
         }
         if ($request->hasFile('pdf_thumbnail')) {
             $data['pdf_thumbnail'] = $request->file('pdf_thumbnail')->store('media-center/release-covers', 'public');
@@ -84,13 +85,17 @@ class MediaItemController extends Controller
     {
         $this->authorizeAdministrator($request);
         $data = $this->validated($request);
+        if ($request->hasFile('pdf')) {
+            $data['pdf'] = app(GoogleDriveService::class)->upload($request->file('pdf'));
+        }
         if ($request->hasFile('image')) {
             $this->deleteStoredFile($mediaItem->image);
             $data['image'] = $request->file('image')->store('media-center', 'public');
         }
-        if ($request->hasFile('pdf')) {
+        if (! empty($data['pdf']) && $data['pdf'] !== $mediaItem->pdf) {
             $this->deleteStoredFile($mediaItem->pdf);
-            $data['pdf'] = $request->file('pdf')->store('media-center/releases', 'public');
+            $this->deleteStoredFile($mediaItem->pdf_thumbnail);
+            $data['pdf_thumbnail'] = null;
         }
         if ($request->hasFile('pdf_thumbnail')) {
             $this->deleteStoredFile($mediaItem->pdf_thumbnail);
@@ -172,6 +177,10 @@ class MediaItemController extends Controller
             'organization_ar.required' => 'يرجى إدخال اسم المنظمة أو الدولة.',
         ]);
 
+        if (empty($data['pdf'])) {
+            unset($data['pdf']);
+        }
+
         if ($data['category'] !== 'news') {
             $data['news_type'] = null;
         }
@@ -193,6 +202,10 @@ class MediaItemController extends Controller
 
     private function pdfResponse(MediaItem $mediaItem)
     {
+        if ($mediaItem->pdf && filter_var($mediaItem->pdf, FILTER_VALIDATE_URL)) {
+            return redirect()->away($mediaItem->pdf_url);
+        }
+
         abort_unless($mediaItem->pdf && Storage::disk('public')->exists($mediaItem->pdf), 404);
 
         return Storage::disk('public')->response(
