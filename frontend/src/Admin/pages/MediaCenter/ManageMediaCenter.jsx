@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, Eye, EyeOff, ExternalLink, FileUp, ImagePlus, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 import apiAdmin from "../../../api/apiAdmin";
@@ -11,7 +11,7 @@ const categories = [
   { value: "competitions", label: "مسابقات وجوائز" },
   { value: "stories", label: "قصص نجاح" },
 ];
-const emptyForm = { category: "news", news_type: "organization", title_ar: "", title_en: "", description_ar: "", description_en: "", event_date: "", location_ar: "", location_en: "", organization_ar: "", organization_en: "", external_url: "", is_published: true, image: null, pdf: null, pdf_thumbnail: null };
+const emptyForm = { category: "news", news_type: "organization", title_ar: "", title_en: "", description_ar: "", description_en: "", event_date: "", location_ar: "", location_en: "", organization_ar: "", organization_en: "", external_url: "", is_published: true, image: null, remove_image: false, pdf: null, pdf_thumbnail: null };
 const fieldClass = "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#00C9F2] focus:ring-4 focus:ring-[#00C9F2]/10";
 const maxPdfSize = 20 * 1024 * 1024;
 
@@ -37,6 +37,8 @@ const AdminPdfCover = ({ item }) => {
   const [coverUrl, setCoverUrl] = useState(null);
 
   useEffect(() => {
+    setCoverUrl(null);
+    if (item.image_url) return undefined;
     if (!item.pdf_thumbnail) return undefined;
     let active = true;
     let objectUrl;
@@ -52,9 +54,10 @@ const AdminPdfCover = ({ item }) => {
       active = false;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [item.id, item.pdf_thumbnail]);
+  }, [item.id, item.pdf_thumbnail, item.image_url]);
 
-  if (!coverUrl) {
+  const displayedCover = item.image_url || coverUrl;
+  if (!displayedCover) {
     return <div className="grid h-28 w-20 shrink-0 place-items-center rounded-xl bg-[#ECFCFF] text-[#007A94]"><FileUp size={24} /></div>;
   }
 
@@ -63,7 +66,7 @@ const AdminPdfCover = ({ item }) => {
       <span className="absolute bottom-0 left-2 right-0 h-3 rounded-[50%] bg-slate-950/25 blur-sm" />
       <span className="absolute inset-y-1 -left-1 w-2 rounded-l bg-gradient-to-r from-[#00313D] to-[#007A94]" />
       <span className="absolute inset-0 overflow-hidden rounded-r-md border border-slate-200 bg-white shadow-[7px_9px_16px_rgba(15,23,42,0.24)] [transform:rotateY(-10deg)] [transform-origin:left_center]">
-        <img src={coverUrl} alt="" className="h-full w-full object-contain object-top" />
+        <img src={displayedCover} alt="" className="h-full w-full object-contain object-top" />
         <span className="absolute inset-0 bg-gradient-to-r from-slate-950/10 via-transparent to-white/10" />
       </span>
     </div>
@@ -76,10 +79,13 @@ const ManageMediaCenter = ({ lockedCategory }) => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [preparingPdf, setPreparingPdf] = useState(false);
+  const pdfSelection = useRef(0);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [preview, setPreview] = useState(null);
+  useEffect(() => () => { if (preview?.startsWith("blob:")) URL.revokeObjectURL(preview); }, [preview]);
   const [pdfName, setPdfName] = useState("");
   const [page, setPage] = useState(1);
   const pageSize = category === "news" ? 6 : 2;
@@ -109,13 +115,45 @@ const ManageMediaCenter = ({ lockedCategory }) => {
     }
   }, [category]);
 
-  const openCreate = () => { setEditingId(null); setForm({ ...emptyForm, category: lockedCategory ?? category }); setPreview(null); setPdfName(""); setShowForm(true); };
+  const handlePdfChange = async (event) => {
+    const input = event.currentTarget;
+    const file = input.files?.[0] ?? null;
+    const selection = ++pdfSelection.current;
+    setForm((current) => ({ ...current, pdf: null, pdf_thumbnail: null }));
+    setPdfName("");
+    setPreparingPdf(false);
+    if (!file) return;
+    if (file.size > maxPdfSize) {
+      toast.error("حجم ملف PDF يجب ألا يتجاوز 20 ميغابايت");
+      input.value = "";
+      return;
+    }
+    setPreparingPdf(true);
+    setPdfName("جاري تجهيز الغلاف...");
+    try {
+      const thumbnail = await createPdfThumbnail(file);
+      if (selection !== pdfSelection.current) return;
+      setForm((current) => ({ ...current, pdf: file, pdf_thumbnail: thumbnail }));
+      setPdfName(file.name);
+    } catch {
+      if (selection !== pdfSelection.current) return;
+      input.value = "";
+      setPdfName("");
+      toast.error("تعذر استخراج الصفحة الأولى من ملف PDF");
+    } finally {
+      if (selection === pdfSelection.current) setPreparingPdf(false);
+    }
+  };
+
+  const openCreate = () => { pdfSelection.current++; setPreparingPdf(false); setEditingId(null); setForm({ ...emptyForm, category: lockedCategory ?? category }); setPreview(null); setPdfName(""); setShowForm(true); };
   const openEdit = (item) => {
+    pdfSelection.current++;
+    setPreparingPdf(false);
     setEditingId(item.id);
-    setForm({ category: item.category, news_type: item.news_type ?? "organization", title_ar: item.title_ar ?? "", title_en: item.title_en ?? "", description_ar: item.description_ar ?? "", description_en: item.description_en ?? "", event_date: item.event_date ? item.event_date.slice(0, 16) : "", location_ar: item.location_ar ?? "", location_en: item.location_en ?? "", organization_ar: item.organization_ar ?? "", organization_en: item.organization_en ?? "", external_url: item.external_url ?? "", is_published: Boolean(item.is_published), image: null, pdf: null, pdf_thumbnail: null });
+    setForm({ category: item.category, news_type: item.news_type ?? "organization", title_ar: item.title_ar ?? "", title_en: item.title_en ?? "", description_ar: item.description_ar ?? "", description_en: item.description_en ?? "", event_date: item.event_date ? item.event_date.slice(0, 16) : "", location_ar: item.location_ar ?? "", location_en: item.location_en ?? "", organization_ar: item.organization_ar ?? "", organization_en: item.organization_en ?? "", external_url: item.external_url ?? "", is_published: Boolean(item.is_published), image: null, remove_image: false, pdf: null, pdf_thumbnail: null });
     setPreview(item.image_url ?? null); setPdfName(item.pdf_url ? "PDF محفوظ حالياً" : ""); setShowForm(true);
   };
-  const closeForm = () => { if (!saving) { setShowForm(false); setEditingId(null); setPreview(null); } };
+  const closeForm = () => { if (!saving) { pdfSelection.current++; setPreparingPdf(false); setShowForm(false); setEditingId(null); setPreview(null); } };
   const viewPdf = async (item) => {
     if (/^https?:\/\//i.test(item.pdf || "")) {
       window.open(item.pdf_url, "_blank", "noopener,noreferrer");
@@ -135,12 +173,14 @@ const ManageMediaCenter = ({ lockedCategory }) => {
   };
 
   const submit = async (event) => {
-    event.preventDefault(); setSaving(true);
+    event.preventDefault();
+    if (preparingPdf || saving) return;
+    setSaving(true);
     const payload = new FormData();
     Object.entries(form).forEach(([key, value]) => {
       if (["image", "pdf", "pdf_thumbnail"].includes(key) && !value) return;
-      if (key === "news_type" && form.category !== "news") return;
-      payload.append(key, key === "is_published" ? (value ? "1" : "0") : value ?? "");
+      if (["news_type", "remove_image"].includes(key) && form.category !== (key === "news_type" ? "news" : "releases")) return;
+      payload.append(key, ["is_published", "remove_image"].includes(key) ? (value ? "1" : "0") : value ?? "");
     });
     try {
       if (editingId) await apiAdmin.post(`/media-items/${editingId}`, payload);
@@ -179,7 +219,7 @@ const ManageMediaCenter = ({ lockedCategory }) => {
       )}
       {!loading && items.length > pageSize && <Pagination page={page} totalPages={totalPages} onChange={setPage} />}
       {showForm && <div onMouseDown={(e) => e.target === e.currentTarget && closeForm()} className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm"><form onSubmit={submit} className="my-auto w-full max-w-4xl rounded-2xl bg-white p-6 shadow-2xl"><div className="mb-6 flex justify-between"><h2 className="text-xl font-black">{editingId ? "تعديل المحتوى" : "إضافة محتوى"}</h2><button type="button" onClick={closeForm}><X /></button></div><div className="grid gap-5 md:grid-cols-2">
-        {lockedCategory ? <div className="rounded-xl border border-[#A1EDFF] bg-[#ECFCFF] px-4 py-3"><span className="text-xs font-bold text-[#00C9F2]">القسم</span><p className="mt-1 text-sm font-black text-[#004C5D]">{activeCategory?.label}</p></div> : <Field label="القسم *"><select className={fieldClass} value={form.category} onChange={(e) => { setForm({ ...form, category: e.target.value, news_type: "organization", organization_ar: "", organization_en: "", image: null, pdf: null, pdf_thumbnail: null }); setPreview(null); setPdfName(""); }}>{categories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>}
+        {lockedCategory ? <div className="rounded-xl border border-[#A1EDFF] bg-[#ECFCFF] px-4 py-3"><span className="text-xs font-bold text-[#00C9F2]">القسم</span><p className="mt-1 text-sm font-black text-[#004C5D]">{activeCategory?.label}</p></div> : <Field label="القسم *"><select className={fieldClass} value={form.category} onChange={(e) => { pdfSelection.current++; setPreparingPdf(false); setForm({ ...form, remove_image: false, category: e.target.value, news_type: "organization", organization_ar: "", organization_en: "", image: null, pdf: null, pdf_thumbnail: null }); setPreview(null); setPdfName(""); }}>{categories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>}
         {form.category === "news" && <Field label="نوع الخبر *"><select className={fieldClass} value={form.news_type} onChange={(e) => setForm({ ...form, news_type: e.target.value })}><option value="organization">أخبار المنظمة</option><option value="related">أخبار ذات علاقة</option></select></Field>}
         <Field label="التاريخ"><input type="datetime-local" className={fieldClass} value={form.event_date} onChange={(e) => setForm({ ...form, event_date: e.target.value })} /></Field>
         <Field label="العنوان بالعربية *"><input className={fieldClass} required value={form.title_ar} onChange={(e) => setForm({ ...form, title_ar: e.target.value })} /></Field><Field label="العنوان بالإنجليزية"><input dir="ltr" className={fieldClass} value={form.title_en} onChange={(e) => setForm({ ...form, title_en: e.target.value })} /></Field>
@@ -191,15 +231,34 @@ const ManageMediaCenter = ({ lockedCategory }) => {
           <Field label={`ملف PDF ${editingId ? "" : "*"}`}>
             <label className="flex h-28 cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-slate-200 bg-slate-50">
               <span className="flex gap-2 text-sm font-bold text-slate-500"><FileUp size={19} /> {pdfName || "اختر ملف PDF"}</span>
-              <input type="file" accept=".pdf,application/pdf" required={!editingId} className="hidden" onChange={async (e) => { const file = e.target.files?.[0] ?? null; if (file && file.size > maxPdfSize) { toast.error("حجم ملف PDF يجب ألا يتجاوز 20 ميغابايت"); e.target.value = ""; setForm({ ...form, pdf: null, pdf_thumbnail: null }); setPdfName(""); return; } if (!file) { setForm({ ...form, pdf: null, pdf_thumbnail: null }); setPdfName(""); return; } setPdfName("جاري تجهيز الغلاف..."); try { const thumbnail = await createPdfThumbnail(file); setForm({ ...form, pdf: file, pdf_thumbnail: thumbnail }); setPdfName(file.name); } catch { e.target.value = ""; setForm({ ...form, pdf: null, pdf_thumbnail: null }); setPdfName(""); toast.error("تعذر استخراج الصفحة الأولى من ملف PDF"); } }} />
+              <input type="file" accept=".pdf,application/pdf" required={!editingId} className="hidden" onChange={handlePdfChange} />
             </label>
             {editingId && pdfName && items.find((item) => item.id === editingId)?.pdf && <button type="button" onClick={() => viewPdf(items.find((item) => item.id === editingId))} className="mt-2 inline-flex items-center gap-2 text-xs font-black text-[#007A94] hover:text-[#004C5D]"><Eye size={15} /> عرض ملف PDF المحفوظ</button>}
           </Field>
         ) : (
           <Field label={form.category === "competitions" ? "شعار المسابقة أو الجائزة" : "الصورة"}><label className="flex h-28 cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-slate-200 bg-slate-50">{preview ? <img src={preview} alt="" className="h-full w-full object-contain" /> : <span className="flex gap-2 text-sm font-bold text-slate-500"><ImagePlus size={19} /> {form.category === "competitions" ? "اختر شعاراً" : "اختر صورة"}</span>}<input type="file" accept="image/*" className="hidden" onChange={(e) => { const file = e.target.files?.[0] ?? null; setForm({ ...form, image: file }); setPreview(file ? URL.createObjectURL(file) : null); }} /></label></Field>
         )}
+        {form.category === "releases" && <Field label="صورة الغلاف (اختيارية)">
+          <label className="flex h-36 cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-slate-200 bg-slate-50">
+            {preview ? <img src={preview} alt="معاينة الغلاف" className="h-full w-full object-contain" /> : <span className="flex items-center gap-2 text-sm font-bold text-slate-500"><ImagePlus size={19} /> اختر صورة للغلاف</span>}
+            <input type="file" accept="image/*" className="hidden" disabled={saving} onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (!file) return;
+              if (!file.type.startsWith("image/") || file.size > 4 * 1024 * 1024) {
+                toast.error("اختر صورة بحجم لا يتجاوز 4 ميغابايت");
+                event.target.value = "";
+                return;
+              }
+              setForm((current) => ({ ...current, image: file, remove_image: false }));
+              setPreview(URL.createObjectURL(file));
+              event.target.value = "";
+            }} />
+          </label>
+          <p className="text-xs leading-6 text-slate-500">إذا اخترت صورة، ستظهر كغلاف. بدون صورة، تُستخدم الصفحة الأولى من PDF تلقائياً.</p>
+          {preview && <button type="button" disabled={saving} onClick={() => { setForm((current) => ({ ...current, image: null, remove_image: true })); setPreview(null); }} className="text-xs font-bold text-red-600">إزالة الصورة واستخدام الصفحة الأولى</button>}
+        </Field>}
         <label className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3"><input type="checkbox" checked={form.is_published} onChange={(e) => setForm({ ...form, is_published: e.target.checked })} className="h-5 w-5 accent-[#00C9F2]" /><span className="text-sm font-bold">نشر المحتوى للزوار</span></label>
-      </div><div className="mt-6 flex justify-end gap-3"><button type="button" onClick={closeForm} className="rounded-xl border px-5 py-3 text-sm font-bold">إلغاء</button><button disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-[#00C9F2] px-6 py-3 text-sm font-black text-white">{saving && <Loader2 size={17} className="animate-spin" />} حفظ</button></div></form></div>}
+      </div><div className="mt-6 flex justify-end gap-3"><button type="button" onClick={closeForm} className="rounded-xl border px-5 py-3 text-sm font-bold">إلغاء</button><button disabled={saving || preparingPdf} className="inline-flex items-center gap-2 rounded-xl bg-[#00C9F2] px-6 py-3 text-sm font-black text-white">{saving && <Loader2 size={17} className="animate-spin" />} حفظ</button></div></form></div>}
     </div>
   );
 };

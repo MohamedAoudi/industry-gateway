@@ -67,6 +67,7 @@ class MediaItemController extends Controller
     {
         $this->authorizeAdministrator($request);
         $data = $this->validated($request, true);
+        unset($data['remove_image']);
         if ($request->hasFile('pdf')) {
             $data['pdf'] = app(GoogleDriveService::class)->upload($request->file('pdf'));
         }
@@ -85,8 +86,13 @@ class MediaItemController extends Controller
     {
         $this->authorizeAdministrator($request);
         $data = $this->validated($request);
+        unset($data['remove_image']);
         if ($request->hasFile('pdf')) {
             $data['pdf'] = app(GoogleDriveService::class)->upload($request->file('pdf'));
+        }
+        if ($request->boolean('remove_image') && ! $request->hasFile('image')) {
+            $this->deleteStoredFile($mediaItem->image);
+            $data['image'] = null;
         }
         if ($request->hasFile('image')) {
             $this->deleteStoredFile($mediaItem->image);
@@ -147,11 +153,11 @@ class MediaItemController extends Controller
             ],
             'organization_en' => ['nullable', 'string', 'max:255'],
             'image' => [
-                Rule::prohibitedIf($request->input('category') === 'releases'),
                 'nullable',
                 'image',
                 'max:4096',
             ],
+            'remove_image' => [Rule::prohibitedIf($request->input('category') !== 'releases'), 'sometimes', 'boolean'],
             'pdf' => [
                 Rule::prohibitedIf($request->input('category') !== 'releases'),
                 Rule::requiredIf($creating && $request->input('category') === 'releases'),
@@ -218,8 +224,11 @@ class MediaItemController extends Controller
 
     private function pdfThumbnailResponse(MediaItem $mediaItem)
     {
-        abort_unless($mediaItem->pdf_thumbnail && Storage::disk('public')->exists($mediaItem->pdf_thumbnail), 404);
+        $cover = $mediaItem->category === 'releases' && $mediaItem->image
+            ? $mediaItem->image
+            : $mediaItem->pdf_thumbnail;
+        abort_unless($cover && Storage::disk('public')->exists($cover), 404);
 
-        return Storage::disk('public')->response($mediaItem->pdf_thumbnail);
+        return Storage::disk('public')->response($cover);
     }
 }

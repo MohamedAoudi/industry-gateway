@@ -232,7 +232,7 @@ const MediaCenterSection = () => {
           newsType: item.news_type || "organization",
           image: item.image_url,
           pdf: item.pdf_url,
-          pdfThumbnail: item.pdf_thumbnail_url,
+          pdfThumbnail: item.image_url || item.pdf_thumbnail_url,
         })));
       })
       .catch(() => { if (mounted) setItems([]); })

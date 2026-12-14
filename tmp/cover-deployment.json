@@ -1,0 +1,27 @@
+{
+  "release": "/home/aoudi/airip-cover-20261214T094204Z",
+  "stage": "/home/aoudi/airip-cover-20261214T094204Z/new",
+  "files": [
+    "backend/app/Http/Controllers/MediaItemController.php",
+    "frontend/src/Admin/pages/MediaCenter/ManageMediaCenter.jsx",
+    "frontend/src/User/pages/MediaCenter/MediaCenterSection.jsx"
+  ],
+  "assets": [
+    "frontend/dist/assets/index-7Z-RzNoR.css",
+    "frontend/dist/assets/index-CORiEbhp.js"
+  ],
+  "storage_count": 690,
+  "existing": [
+    "backend/app/Http/Controllers/MediaItemController.php",
+    "frontend/src/Admin/pages/MediaCenter/ManageMediaCenter.jsx",
+    "frontend/src/User/pages/MediaCenter/MediaCenterSection.jsx"
+  ],
+  "verified": true,
+  "custom_cover_priority_verified": true,
+  "automatic_cover_fallback_verified": true,
+  "test_records_and_files_removed": true,
+  "storage_verification": {
+    "storage_unchanged_after_live_test": true,
+    "storage_files": 690
+  }
+}
