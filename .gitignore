@@ -6,6 +6,7 @@ backend/storage/app/private/
 .local/
 
 **/.env*
+!frontend/.env.production
 !**/.env.example
 !**/.env.sample
 !**/.env.template
