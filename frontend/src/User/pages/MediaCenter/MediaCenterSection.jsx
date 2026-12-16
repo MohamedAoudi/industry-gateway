@@ -409,17 +409,14 @@ const MediaCenterSection = () => {
                     />
                     <div className="relative h-72 shrink-0 overflow-hidden bg-slate-200">
                       <img src={item.image} alt={getTitle(item)} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/15 to-transparent" />
                       <span className="absolute end-5 top-5 rounded-full border border-white/20 bg-slate-950/65 px-3 py-1.5 text-xs font-black text-white backdrop-blur-sm">{item.newsType === "related" ? (t("interface.related_news", { defaultValue: isRtl ? "أخبار ذات علاقة" : "Related news" })) : (t("interface.organization_news", { defaultValue: isRtl ? "أخبار المنظمة" : "Organization news" }))}</span>
-                      <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
-                        <span className="flex items-center gap-2 text-xs font-bold text-[#63E1FA]">
+                    </div>
+                    <div className="flex flex-1 flex-col p-6">
+                        <span className="flex items-center gap-2 text-xs font-bold text-[#007A94]">
                           <CalendarDays size={14} />
                           {item.date && formatDate(item.date)}
                         </span>
-                        <h3 className="mt-3 line-clamp-3 text-xl font-black leading-8">{getTitle(item)}</h3>
-                      </div>
-                    </div>
-                    <div className="flex flex-1 flex-col p-6">
+                        <h3 className="mb-3 mt-3 line-clamp-3 text-xl font-black leading-8 text-slate-900">{getTitle(item)}</h3>
                       {getLocation(item) && (
                         <div className="mb-3">
                           <LocationLabel item={item} location={getLocation(item)} />
