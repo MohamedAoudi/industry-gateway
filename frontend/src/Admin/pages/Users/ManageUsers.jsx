@@ -1,3 +1,4 @@
+import Pagination from "../../../components/Pagination";
 import { useEffect, useMemo, useState } from "react";
 import {
   ChevronLeft,
@@ -116,10 +117,7 @@ const ManageUsers = () => {
     setPage(1);
   }, [debouncedSearch, role, status]);
 
-  const pageNumbers = useMemo(() => Array.from(
-    { length: Math.min(5, meta.last_page) },
-    (_, index) => Math.min(Math.max(1, page - 2), Math.max(1, meta.last_page - 4)) + index
-  ), [meta.last_page, page]);
+
 
   const openCreate = () => {
     setEditingId(null);
@@ -314,11 +312,7 @@ const ManageUsers = () => {
       </section>
 
       {!loading && meta.last_page > 1 && (
-        <nav className="flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <button disabled={page === 1} onClick={() => setPage((current) => current - 1)} className="rounded-xl border border-slate-200 p-2.5 text-slate-600 disabled:opacity-40"><ChevronRight size={18} /></button>
-          {pageNumbers.map((number) => <button key={number} onClick={() => setPage(number)} className={`h-10 min-w-10 rounded-xl px-3 text-sm font-black ${page === number ? "bg-[#00C9F2] text-white" : "border border-slate-200 text-slate-600"}`}>{number}</button>)}
-          <button disabled={page === meta.last_page} onClick={() => setPage((current) => current + 1)} className="rounded-xl border border-slate-200 p-2.5 text-slate-600 disabled:opacity-40"><ChevronLeft size={18} /></button>
-        </nav>
+        <Pagination page={page} totalPages={meta.last_page} onPageChange={setPage} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" />
       )}
 
       {showForm && (

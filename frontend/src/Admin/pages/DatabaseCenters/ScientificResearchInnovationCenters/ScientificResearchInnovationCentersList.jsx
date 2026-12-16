@@ -1,3 +1,4 @@
+import Pagination from "../../../../components/Pagination";
 // // import React, { useEffect, useState } from 'react';
 // // import apiAdmin from '../../../../api/apiAdmin'; 
 // // import { 
@@ -143,40 +144,7 @@
 // //                 </div>
 
 // //                 {/* Bloc de Pagination Synchronisé */}
-// //                 <div className="flex items-center justify-center gap-2 p-6 border-t bg-slate-50">
-// //                     <button
-// //                         disabled={currentPage === 1}
-// //                         onClick={() => setCurrentPage(currentPage - 1)}
-// //                         className="w-10 h-10 rounded-xl border flex items-center justify-center bg-white disabled:opacity-50 hover:bg-[#004C5D] hover:text-white transition-all"
-// //                     >
-// //                         <ChevronRight size={18} />
-// //                     </button>
-
-// //                     {[...Array(lastPage)].map((_, index) => {
-// //                         const page = index + 1;
-// //                         return (
-// //                           <button
-// //                             key={page}
-// //                             onClick={() => setCurrentPage(page)}
-// //                             className={`w-10 h-10 rounded-xl font-bold transition-all ${
-// //                               currentPage === page
-// //                                 ? 'bg-[#00C9F2] text-white shadow-md'
-// //                                 : 'bg-white border text-slate-700 hover:bg-[#fefae0]'
-// //                             }`}
-// //                           >
-// //                             {page}
-// //                           </button>
-// //                         );
-// //                     })}
-
-// //                     <button
-// //                         disabled={currentPage === lastPage}
-// //                         onClick={() => setCurrentPage(currentPage + 1)}
-// //                         className="w-10 h-10 rounded-xl border flex items-center justify-center bg-white disabled:opacity-50 hover:bg-[#004C5D] hover:text-white transition-all"
-// //                     >
-// //                         <ChevronLeft size={18} />
-// //                     </button>
-// //                 </div>
+// //                 <Pagination page={currentPage} totalPages={lastPage} onPageChange={setCurrentPage} className="p-4 sm:p-6 border-t bg-slate-50" />
 // //             </div>
 
 // //             {/* Modal de modification */}

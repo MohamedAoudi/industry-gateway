@@ -505,7 +505,7 @@ const MediaCenterSection = () => {
                         {item.pdf ? (
                           <a href={item.pdf} target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 rounded-xl bg-slate-950 px-5 py-3 text-xs font-black text-white shadow-lg transition-all hover:bg-[#00C9F2] hover:shadow-[#00C9F2]/20">
                             <BookOpen size={16} />
-                            {t("interface.open_publication", { defaultValue: isRtl ? "فتح الإصدار" : "Open publication" })}
+                            {t("interface.download_publication", { defaultValue: isRtl ? "تحميل الإصدار" : locale.startsWith("fr") ? "Télécharger la publication" : "Download publication" })}
                             <ArrowLeft size={14} className={isRtl ? "" : "rotate-180"} />
                           </a>
                         ) : (
@@ -519,59 +519,44 @@ const MediaCenterSection = () => {
             )}
 
             {!loading && items.length > 0 && activeTab === "competitions" && (
-              <div className="grid gap-7 lg:grid-cols-2">
+              <div className="grid gap-5">
                 {paginatedItems.map((item) => (
-                  <article id={`media-item-${item.id}`} key={item.id} className={`group relative flex min-h-[390px] scroll-mt-28 flex-col overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.07)] transition-all duration-500 hover:-translate-y-1.5 hover:border-amber-300 hover:shadow-[0_28px_65px_rgba(180,83,9,0.15)] ${focusClass(item)}`}>
-                    <div className="h-2 bg-gradient-to-r from-amber-400 via-yellow-300 to-[#00C9F2]" />
-                    <div className="pointer-events-none absolute -right-20 -top-12 h-64 w-64 rounded-full border-[42px] border-amber-400/[0.07] transition-transform duration-700 group-hover:scale-110" />
-                    <Trophy size={150} strokeWidth={1} className="pointer-events-none absolute -bottom-8 -left-7 rotate-12 text-[#004C5D]/[0.035]" />
-
-                    <div className="relative flex flex-1 flex-col p-7 sm:p-8">
-                      <div className="flex items-start justify-between gap-5">
+                  <article id={`media-item-${item.id}`} key={item.id} className={`group relative flex scroll-mt-28 flex-col overflow-hidden rounded-[1.75rem] border border-[#D0F6FF] bg-white shadow-sm md:min-h-[325px] md:flex-row ${focusClass(item)}`}>
+                    <div className="relative flex shrink-0 items-center justify-center overflow-hidden bg-[#007A94] p-7 md:w-[29%]">
+                      <div className="pointer-events-none absolute -end-16 -top-20 h-56 w-56 rounded-full border border-white/10" />
+                      <div className="pointer-events-none absolute -bottom-32 -start-24 h-80 w-80 rounded-full border-[30px] border-white/[0.04]" />
+                      <span className="absolute end-5 top-5 grid h-8 w-8 place-items-center rounded-full border border-amber-300/25 text-amber-300/60"><Trophy size={15} /></span>
+                      <div className="relative grid h-56 w-full max-w-64 place-items-center overflow-hidden rounded-2xl bg-white p-6 md:h-full md:min-h-64">
                         {item.image ? (
-                          <span className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-[1.35rem] border border-amber-200 bg-white p-2.5 shadow-[0_12px_28px_rgba(217,119,6,0.16)]">
-                            <img src={item.image} alt="" className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105" />
-                          </span>
+                          <img src={item.image} alt="" className="h-full max-h-60 w-full object-contain transition-transform duration-500 group-hover:scale-105" />
                         ) : (
-                          <span className="grid h-20 w-20 shrink-0 place-items-center rounded-[1.35rem] bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-[0_12px_28px_rgba(217,119,6,0.25)]"><Trophy size={32} /></span>
+                          <Trophy size={72} strokeWidth={1.5} className="text-[#007A94]" />
                         )}
-                        <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3.5 py-2 text-[10px] font-black uppercase tracking-[0.13em] text-amber-700">
-                          <Sparkles size={13} />
-                          {t("interface.competition_award", { defaultValue: isRtl ? "مسابقة وجائزة" : "Competition & Award" })}
+                      </div>
+                    </div>
+
+                    <div className="relative flex min-w-0 flex-1 flex-col p-6 sm:p-8">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <span className="inline-flex items-center gap-2 rounded-full border border-[#c9b66d]/30 bg-[#d8cc95]/15 px-3 py-1.5 text-[11px] font-black text-[#007A94]">
+                          <Trophy size={14} className="text-[#bca44d]" />
+                          {t("submenu.media_center.competitions_prizes")}
                         </span>
+                        {getLocation(item) && <LocationLabel item={item} location={getLocation(item)} />}
                       </div>
 
-                      <div className="mt-7 flex flex-wrap items-center gap-3">
-                        {getLocation(item) && (
-                          <span className="rounded-full border border-[#D0F6FF] bg-[#ECFCFF] px-3 py-2">
-                            <LocationLabel item={item} location={getLocation(item)} />
-                          </span>
-                        )}
-                        {getOrganization(item) && (
-                          <span className="inline-flex items-center gap-2 rounded-full border border-[#D0F6FF] bg-[#ECFCFF] px-3 py-2 text-xs font-bold text-[#007A94]">
-                            <Building2 size={14} />
-                            {getOrganization(item)}
-                          </span>
-                        )}
-                        {item.date && (
-                          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-600">
-                            <CalendarDays size={14} className="text-amber-600" />
-                            {formatDate(item.date)}
-                          </span>
-                        )}
-                      </div>
-
-                      <h3 className="mt-5 text-2xl font-black leading-10 text-slate-950 transition-colors group-hover:text-[#006176]">{getTitle(item)}</h3>
+                      <h3 className="mt-5 text-2xl font-black leading-tight text-[#004C5D] sm:text-[27px] sm:leading-[1.4]">{getTitle(item)}</h3>
                       <p className="mt-3 line-clamp-3 text-sm leading-7 text-slate-500">{getDescription(item)}</p>
-
-                      <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-6">
-                        <span className="inline-flex items-center gap-2 text-xs font-black text-[#007A94]">
-                          <span className="h-2 w-2 rounded-full bg-[#00C9F2] shadow-[0_0_0_5px_rgba(0,201,242,0.1)]" />
-                          {t("interface.innovation_opportunity", { defaultValue: isRtl ? "فرصة للابتكار" : "Innovation opportunity" })}
-                        </span>
-                        <span className="grid h-9 w-9 place-items-center rounded-full bg-slate-950 text-white transition-all duration-300 group-hover:bg-amber-500 group-hover:shadow-lg group-hover:shadow-amber-500/20">
-                          <ArrowLeft size={15} className={isRtl ? "" : "rotate-180"} />
-                        </span>
+                      {(getOrganization(item) || item.date) && (
+                        <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-500">
+                          {getOrganization(item) && <span className="inline-flex items-center gap-2"><Building2 size={14} />{getOrganization(item)}</span>}
+                          {item.date && <span className="inline-flex items-center gap-2"><CalendarDays size={14} />{formatDate(item.date)}</span>}
+                        </div>
+                      )}
+                      <div className="mt-auto pt-6">
+                        <button type="button" onClick={() => setSelectedMediaItem({ ...item, category: "competitions" })} aria-haspopup="dialog" className="inline-flex items-center gap-5 rounded-full bg-[#007A94] px-6 py-3 text-sm font-black text-white transition-colors hover:bg-[#006176] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#007A94]">
+                          {isRtl ? "اكتشف المسابقة أو الجائزة" : locale.startsWith("fr") ? "Découvrir le concours ou le prix" : "Explore the competition or award"}
+                          <ExternalLink size={15} />
+                        </button>
                       </div>
                     </div>
                   </article>

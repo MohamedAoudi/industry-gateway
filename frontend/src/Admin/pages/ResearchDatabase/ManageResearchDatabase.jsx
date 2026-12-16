@@ -1,3 +1,4 @@
+import Pagination from "../../../components/Pagination";
 import { useEffect, useMemo, useState } from "react";
 import {
   Database,
@@ -597,48 +598,14 @@ const ManageResearchDatabase = ({ lockedCategory }) => {
       )}
 
       {showsApip && apipMeta.total > 0 && (
-        <nav className="flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-4" aria-label="صفحات مؤسسات APIP">
+        <div className="flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-4" aria-label="صفحات مؤسسات APIP">
           <span className="text-sm font-bold text-slate-600">APIP: {apipMeta.total} مؤسسة · الصفحة {apipPage} من {apipMeta.last_page}</span>
-          <button type="button" disabled={apipLoading || apipPage <= 1} onClick={() => setApipPage((page) => page - 1)} className="rounded-xl border px-3 py-2 text-sm disabled:opacity-40">السابق</button>
-          {Array.from({ length: Math.min(5, apipMeta.last_page) }, (_, index) => Math.min(Math.max(1, apipPage - 2), Math.max(1, apipMeta.last_page - 4)) + index).map((page) => (
-            <button key={page} type="button" disabled={apipLoading} aria-current={page === apipPage ? "page" : undefined} onClick={() => setApipPage(page)} className={`h-10 min-w-10 rounded-xl border px-3 text-sm font-bold disabled:opacity-40 ${page === apipPage ? "bg-[#00C9F2] text-white" : "bg-white text-slate-600"}`}>{page}</button>
-          ))}
-          <button type="button" disabled={apipLoading || apipPage >= apipMeta.last_page} onClick={() => setApipPage((page) => page + 1)} className="rounded-xl border px-3 py-2 text-sm disabled:opacity-40">التالي</button>
-        </nav>
+          <Pagination page={apipPage} totalPages={apipMeta.last_page} onPageChange={setApipPage} disabled={apipLoading} />
+        </div>
       )}
 
       {!loading && visibleEntries.length > pageSize && (
-        <nav className="flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="Pagination">
-          <button
-            type="button"
-            disabled={currentPage === 1}
-            onClick={() => setCurrentPage((page) => page - 1)}
-            className="inline-flex h-10 items-center gap-1 rounded-xl border border-slate-200 px-3 text-sm font-bold text-slate-600 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <ChevronRight size={17} /> السابق
-          </button>
-          {Array.from(
-            { length: Math.min(5, totalPages) },
-            (_, index) => Math.min(Math.max(1, currentPage - 2), Math.max(1, totalPages - 4)) + index
-          ).map((page) => (
-            <button
-              type="button"
-              key={page}
-              onClick={() => setCurrentPage(page)}
-              className={`h-10 min-w-10 rounded-xl px-3 text-sm font-black ${page === currentPage ? "bg-[#00C9F2] text-white" : "border border-slate-200 bg-white text-slate-600 hover:border-[#63E1FA]"}`}
-            >
-              {page}
-            </button>
-          ))}
-          <button
-            type="button"
-            disabled={currentPage === totalPages}
-            onClick={() => setCurrentPage((page) => page + 1)}
-            className="inline-flex h-10 items-center gap-1 rounded-xl border border-slate-200 px-3 text-sm font-bold text-slate-600 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            التالي <ChevronLeft size={17} />
-          </button>
-        </nav>
+        <Pagination page={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" />
       )}
     </div>
   );

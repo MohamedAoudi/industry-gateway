@@ -1,3 +1,4 @@
+import Pagination from "../../../components/Pagination";
 import { useEffect, useRef, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, Eye, EyeOff, ExternalLink, FileUp, ImagePlus, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
@@ -217,7 +218,7 @@ const ManageMediaCenter = ({ lockedCategory }) => {
           </article>)}
         </div>
       )}
-      {!loading && items.length > pageSize && <Pagination page={page} totalPages={totalPages} onChange={setPage} />}
+      {!loading && items.length > pageSize && <Pagination page={page} totalPages={totalPages} onPageChange={setPage} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" />}
       {showForm && <div onMouseDown={(e) => e.target === e.currentTarget && closeForm()} className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm"><form onSubmit={submit} className="my-auto w-full max-w-4xl rounded-2xl bg-white p-6 shadow-2xl"><div className="mb-6 flex justify-between"><h2 className="text-xl font-black">{editingId ? "تعديل المحتوى" : "إضافة محتوى"}</h2><button type="button" onClick={closeForm}><X /></button></div><div className="grid gap-5 md:grid-cols-2">
         {lockedCategory ? <div className="rounded-xl border border-[#A1EDFF] bg-[#ECFCFF] px-4 py-3"><span className="text-xs font-bold text-[#00C9F2]">القسم</span><p className="mt-1 text-sm font-black text-[#004C5D]">{activeCategory?.label}</p></div> : <Field label="القسم *"><select className={fieldClass} value={form.category} onChange={(e) => { pdfSelection.current++; setPreparingPdf(false); setForm({ ...form, remove_image: false, category: e.target.value, news_type: "organization", organization_ar: "", organization_en: "", image: null, pdf: null, pdf_thumbnail: null }); setPreview(null); setPdfName(""); }}>{categories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>}
         {form.category === "news" && <Field label="نوع الخبر *"><select className={fieldClass} value={form.news_type} onChange={(e) => setForm({ ...form, news_type: e.target.value })}><option value="organization">أخبار المنظمة</option><option value="related">أخبار ذات علاقة</option></select></Field>}
@@ -275,5 +276,4 @@ const MediaDescription = ({ item }) => {
   );
 };
 const Field = ({ label, children }) => <label className="space-y-2"><span className="text-sm font-bold text-slate-700">{label}</span>{children}</label>;
-const Pagination = ({ page, totalPages, onChange }) => <nav className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><button disabled={page === 1} onClick={() => onChange(page - 1)} className="rounded-xl border border-slate-200 p-2.5 text-slate-600 disabled:opacity-40"><ChevronRight size={18} /></button>{Array.from({ length: totalPages }, (_, index) => index + 1).map((number) => <button key={number} onClick={() => onChange(number)} className={`h-10 min-w-10 rounded-xl px-3 text-sm font-black ${page === number ? "bg-[#00C9F2] text-white" : "border border-slate-200 text-slate-600"}`}>{number}</button>)}<button disabled={page === totalPages} onClick={() => onChange(page + 1)} className="rounded-xl border border-slate-200 p-2.5 text-slate-600 disabled:opacity-40"><ChevronLeft size={18} /></button></nav>;
 export default ManageMediaCenter;
