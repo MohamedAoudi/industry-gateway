@@ -146,23 +146,23 @@ const StatsSection = () => {
   return (
     <section
       ref={ref}
-      className="relative overflow-hidden bg-gradient-to-br from-[#ECFCFF] via-white to-cyan-100/70 py-20 md:py-28"
+      className="relative overflow-hidden bg-gradient-to-br from-[#ECFCFF] via-white to-cyan-100/70 py-10 md:py-14"
       dir={isRtl ? "rtl" : "ltr"}
     >
       <div className="pointer-events-none absolute -right-36 -top-36 h-[430px] w-[430px] rounded-full bg-[#D0F6FF]/80 blur-[110px]" />
       <div className="pointer-events-none absolute -bottom-48 left-1/4 h-[420px] w-[420px] rounded-full bg-cyan-100/60 blur-[120px]" />
       <div className="pointer-events-none absolute inset-0 opacity-[0.025] [background-image:linear-gradient(rgba(15,23,42,.7)_1px,transparent_1px),linear-gradient(90deg,rgba(15,23,42,.7)_1px,transparent_1px)] [background-size:48px_48px]" />
 
-      <div className="container relative z-10 mx-auto px-6">
+      <div className="home-section-content relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.65 }}
-          className="mb-6 flex flex-col gap-6 md:mb-7 md:flex-row md:items-end md:justify-between"
+          className="home-section-heading"
         >
-          <div className="max-w-2xl">
+          <div className="home-section-heading-copy">
             <div className="flex items-center gap-3">
-<h2 className="py-1 text-3xl font-black leading-normal tracking-tight text-slate-900 md:text-5xl md:leading-normal">
+<h2 className="home-section-title text-slate-950">
               <Link to="/countryDatabase" className="rounded-sm transition-colors hover:text-[#007A94] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00C9F2]">{t("stats.title")}</Link>
             </h2>
 <SectionArrow to="/countryDatabase" label={t("stats.title")} />
@@ -257,29 +257,33 @@ const StatsSection = () => {
             </Link>
           </div>
 
-          <div className="relative overflow-hidden px-3 py-6 sm:px-5">
-            <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-[#ECFCFF]/80 to-transparent" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-cyan-50/80 to-transparent" />
+          <div className="relative py-6">
             <Swiper
               key={`flags-${i18n.language}`}
               modules={[Autoplay]}
               dir={isRtl ? "rtl" : "ltr"}
               loop
               loopAdditionalSlides={7}
-              speed={3500}
+              speed={700}
               spaceBetween={16}
-              slidesPerView="auto"
+              slidesPerView={1}
+              breakpoints={{
+                480: { slidesPerView: 2 },
+                768: { slidesPerView: 3 },
+                1024: { slidesPerView: 4 },
+                1280: { slidesPerView: 5 },
+              }}
               grabCursor
-              autoplay={{ delay: 0, disableOnInteraction: false, pauseOnMouseEnter: true }}
+              autoplay={{ delay: 3000, disableOnInteraction: false, pauseOnMouseEnter: true }}
               className="flags-swiper"
             >
               {countries.map((country) => (
-                <SwiperSlide key={`${i18n.language}-${country.code}`} className="!w-auto">
+                <SwiperSlide key={`${i18n.language}-${country.code}`}>
                   <Link
                     to={`/countryDatabase?country=${country.code}`}
-                    className="group flex min-h-56 w-64 flex-col items-center gap-4 px-4 py-3 text-center transition-all duration-300 ease-out hover:-translate-y-2 hover:scale-[1.03]"
+                    className="group flex min-h-56 w-full flex-col items-center gap-4 px-2 py-3 text-center transition-transform duration-300 ease-out motion-safe:hover:-translate-y-2"
                   >
-                    <span className="relative h-32 w-48 shrink-0 overflow-hidden rounded-2xl shadow-[0_6px_20px_rgba(15,23,42,0.18)] transition-all duration-300 group-hover:shadow-[0_16px_35px_rgba(0,201,242,0.28)]">
+                    <span className="relative aspect-[3/2] w-full max-w-48 shrink-0 overflow-hidden rounded-2xl shadow-[0_6px_20px_rgba(15,23,42,0.18)] transition-all duration-300 group-hover:shadow-[0_16px_35px_rgba(0,201,242,0.28)]">
                       <img
                         src={`https://flagcdn.com/w320/${country.code}.png`}
                         alt={country.name}

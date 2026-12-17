@@ -1,0 +1,38 @@
+{
+  "release": "/home/aoudi/airip-release-20261217T085312Z",
+  "files": [
+    "backend/app/Models/MediaItem.php",
+    "backend/app/Http/Controllers/MediaItemController.php",
+    "backend/database/migrations/2026_12_17_000001_add_release_type_to_media_items.php",
+    "frontend/src/User/pages/Home/CoreGoals.css",
+    "frontend/src/User/pages/Home/CoreGoals.jsx",
+    "frontend/src/User/pages/Home/Home.css",
+    "frontend/src/User/pages/Home/Home.jsx",
+    "frontend/src/User/pages/Home/LatestNewsSection.jsx",
+    "frontend/src/User/pages/Home/ServicesSection.jsx",
+    "frontend/src/User/pages/Home/StatsSection.jsx",
+    "frontend/src/User/pages/Home/SuccessStoriesSection.jsx",
+    "frontend/src/User/pages/MediaCenter/MediaCenterSection.jsx",
+    "frontend/src/Admin/pages/MediaCenter/ManageMediaCenter.jsx",
+    "frontend/vite.config.js"
+  ],
+  "existing": [
+    "backend/app/Models/MediaItem.php",
+    "backend/app/Http/Controllers/MediaItemController.php",
+    "frontend/src/User/pages/Home/CoreGoals.jsx",
+    "frontend/src/User/pages/Home/Home.jsx",
+    "frontend/src/User/pages/Home/LatestNewsSection.jsx",
+    "frontend/src/User/pages/Home/ServicesSection.jsx",
+    "frontend/src/User/pages/Home/StatsSection.jsx",
+    "frontend/src/User/pages/Home/SuccessStoriesSection.jsx",
+    "frontend/src/User/pages/MediaCenter/MediaCenterSection.jsx",
+    "frontend/src/Admin/pages/MediaCenter/ManageMediaCenter.jsx",
+    "frontend/vite.config.js",
+    "frontend/dist/index.html"
+  ],
+  "protected_count": 696,
+  "verified": true,
+  "protected_unchanged": true,
+  "tests_passed": 26,
+  "site": "https://airip.aidsmo.org"
+}

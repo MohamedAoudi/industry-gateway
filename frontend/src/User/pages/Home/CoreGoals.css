@@ -1,5 +1,5 @@
 
-.goals-orbit { position:relative; max-width:1120px; margin:36px auto 0; display:grid; gap:24px; padding-inline-start:22px; }
+.goals-orbit { position:relative; max-width:100%; margin:36px auto 0; display:grid; gap:24px; padding-inline-start:22px; }
 .goals-orbit::before { content:""; position:absolute; inset-block:35px; inset-inline-start:0; width:1px; background:linear-gradient(transparent,#00c9f2,transparent); }
 .goals-orbit__connections { display:none; }
 .goals-orbit__hub { position:relative; display:flex; align-items:center; gap:15px; padding:20px; color:#a1edff; }

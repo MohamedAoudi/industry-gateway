@@ -52,25 +52,25 @@ const LatestNewsSection = () => {
     : item[`${field}_en`] || item[`${field}_ar`];
 
   return (
-    <section dir={isRtl ? "rtl" : "ltr"} className="relative overflow-hidden bg-slate-50 py-20 md:py-28">
+    <section dir={isRtl ? "rtl" : "ltr"} className="relative overflow-hidden bg-slate-50 py-10 md:py-14">
       <div className="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-[#D0F6FF]/70 blur-[110px]" />
       <div className="pointer-events-none absolute -bottom-48 -left-32 h-96 w-96 rounded-full bg-[#D0F6FF]/60 blur-[110px]" />
 
-      <div className="container relative z-10 mx-auto px-6">
+      <div className="home-section-content relative z-10">
         <motion.header
           initial={{ opacity: 0, y: 22 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.5 }}
           transition={{ duration: 0.6 }}
-          className="mb-12 flex flex-col gap-7 md:mb-14 lg:flex-row lg:items-end lg:justify-between"
+          className="home-section-heading"
         >
-          <div>
+          <div className="home-section-heading-copy">
             <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#A1EDFF] bg-white px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-[#007A94] shadow-sm">
               <Newspaper size={14} />
               {t("menu.media_center")}
             </span>
             <div className="flex items-center gap-3">
-<h2 className="text-4xl font-black tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
+<h2 className="home-section-title text-slate-950">
               <Link to="/mediaCenter" className="rounded-sm transition-colors hover:text-[#007A94] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00C9F2]">{t("latest_news.title")}</Link>
             </h2>
 <SectionArrow to="/mediaCenter" label={t("latest_news.title")} />

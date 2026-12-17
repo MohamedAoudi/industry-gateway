@@ -41,7 +41,7 @@ const RegistrationGuide = () => {
     <>
     <section
       dir={isRtl ? "rtl" : "ltr"}
-      className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-[#00313D] to-slate-950 px-4 py-20 text-white md:py-28"
+      className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-[#00313D] to-slate-950 py-10 text-white md:py-14"
     >
       <div className="pointer-events-none absolute inset-0 opacity-[0.035] [background-image:linear-gradient(white_1px,transparent_1px),linear-gradient(90deg,white_1px,transparent_1px)] [background-size:48px_48px]" />
       <div className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-[#2AD5F5]/20 blur-[100px]" />
@@ -49,20 +49,20 @@ const RegistrationGuide = () => {
       <div className="pointer-events-none absolute left-1/2 top-1/2 h-[28rem] w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full border-[80px] border-white/[0.015]" />
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#2AD5F5]/70 to-transparent" />
 
-      <div className="container relative z-10 mx-auto">
+      <div className="home-section-content relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.5 }}
           transition={{ duration: 0.65 }}
-          className="mx-auto mb-14 max-w-3xl text-center md:mb-16"
+          className="home-section-heading"
         >
           <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#63E1FA]/20 bg-[#2AD5F5]/10 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-[#63E1FA] backdrop-blur-sm">
             <Sparkles size={14} />
             {t("registration_guide.eyebrow")}
           </span>
           <div className="flex items-center gap-3 justify-center">
-<h2 className="text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
+<h2 className="home-section-title text-white">
             <button type="button" onClick={() => setShowRegistration(true)} className="rounded-sm text-inherit transition-colors hover:text-[#63E1FA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00C9F2]">{t("registration_guide.title")}</button>
           </h2>
 <SectionArrow onClick={() => setShowRegistration(true)} label={t("registration_guide.title")} />

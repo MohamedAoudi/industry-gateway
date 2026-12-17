@@ -1,3 +1,4 @@
+import { useState } from "react";
 import SectionArrow from "./SectionArrow";
 import { motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
@@ -65,26 +66,33 @@ const ServicesSection = () => {
   const isRtl = i18n.dir() === "rtl";
   const reduceMotion = useReducedMotion();
   const services = isRtl ? serviceConfig : legacyServiceConfig;
+  const [selectedId, setSelectedId] = useState("linking");
+  const selectedIndex = Math.max(0, services.findIndex((service) => service.id === selectedId));
+  const selected = services[selectedIndex];
+  const SelectedIcon = selected.icon;
+  const title = (service, index) => t(isRtl ? `services_section.items.${index}.title` : service.titleKey);
+  const description = (service, index) => t(isRtl ? `services_section.items.${index}.description` : service.descriptionKey);
+  const actionLabel = isRtl ? "اكتشف الخدمة" : i18n.language.startsWith("fr") ? "Découvrir le service" : "Explore service";
 
   return (
     <section
       dir={isRtl ? "rtl" : "ltr"}
       aria-labelledby="home-services-title"
-      className="relative overflow-hidden bg-[#F2FCFF] py-16 md:py-24"
+      className="relative overflow-hidden bg-[#F2FCFF] py-10 md:py-14"
     >
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#A1EDFF] to-transparent" />
-      <div className="container relative mx-auto px-6">
-        <div className="flex flex-col gap-9 md:gap-12">
+      <div className="home-section-content relative">
+        <div className="flex flex-col">
           <motion.header
             initial={reduceMotion ? false : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="mx-auto w-full max-w-3xl text-center"
+            className="home-section-heading"
           >
 
             <div className="flex items-center gap-3 justify-center">
-<h2 id="home-services-title" className="text-3xl font-black leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
+<h2 id="home-services-title" className="home-section-title text-slate-950">
               <Link to="/linkingresearcherscompanies" className="rounded-sm transition-colors hover:text-[#007A94] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00C9F2]">{t("menu.services")}</Link>
             </h2>
 <SectionArrow to="/linkingresearcherscompanies" label={t("menu.services")} />
@@ -99,33 +107,42 @@ const ServicesSection = () => {
             </div>
           </motion.header>
 
-          <div className="grid w-full gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {services.map((service, index) => {
-              const Icon = service.icon;
-              return (
-                <motion.article
-                  key={service.id}
-                  initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.1 }}
-                  transition={{ duration: 0.4, delay: reduceMotion ? 0 : index * 0.04 }}
-                  className="h-full"
-                >
-                  <Link
-                    to={service.to}
-                    className="group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white p-6 shadow-[0_14px_40px_rgba(15,23,42,0.06)] transition-[border-color,box-shadow,transform] duration-300 hover:border-[#63E1FA] hover:shadow-[0_24px_55px_rgba(0,201,242,0.13)] motion-safe:hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C9F2] focus-visible:ring-offset-4 sm:p-7"
-                  >
-                    <div className="mb-6 flex items-center justify-between gap-4">
-                      <span aria-hidden="true" className="grid h-14 w-14 place-items-center rounded-2xl border border-[#A1EDFF] bg-[#ECFCFF] text-[#007A94] transition-colors group-hover:border-[#00C9F2] group-hover:bg-[#00C9F2] group-hover:text-[#00313D]"><Icon size={26} strokeWidth={1.7} /></span>
-                      <span aria-hidden="true" className="font-sans text-sm font-bold text-[#007A94]/40">{String(index + 1).padStart(2, "0")}</span>
-                    </div>
-                    <h3 className="text-lg font-black leading-8 text-slate-900 transition-colors group-hover:text-[#007A94]">{t(isRtl ? `services_section.items.${index}.title` : service.titleKey)}</h3>
-                    <p className="mb-6 mt-3 text-sm leading-7 text-slate-500">{t(isRtl ? `services_section.items.${index}.description` : service.descriptionKey)}</p>
-                    <span aria-hidden="true" className="mt-auto flex justify-end border-t border-[#ECFCFF] pt-4 text-[#007A94]"><span className="grid h-9 w-9 place-items-center rounded-full border border-[#A1EDFF] bg-[#ECFCFF] transition-colors group-hover:border-[#00C9F2] group-hover:bg-[#00C9F2]"><ArrowUpLeft size={18} className={isRtl ? "" : "rotate-90"} /></span></span>
-                  </Link>
-                </motion.article>
-              );
-            })}
+          <div className="overflow-hidden rounded-[2rem] border border-[#CDEFF7] bg-white p-3 shadow-[0_20px_65px_rgba(0,122,148,0.08)] sm:p-5 lg:grid lg:grid-cols-[1.05fr_1fr] lg:gap-5">
+            <div className="space-y-2 lg:py-2">
+              {services.map((service, index) => {
+                const Icon = service.icon;
+                const active = service.id === selected.id;
+                return (
+                  <div key={service.id}>
+                    <h3>
+                      <button type="button" aria-pressed={active} onClick={() => setSelectedId(service.id)} className={`group flex w-full items-center gap-3 rounded-2xl border p-4 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C9F2] sm:gap-4 ${active ? "border-[#A1EDFF] bg-[#ECFCFF]" : "border-transparent hover:border-[#DDF3F8] hover:bg-[#F6FCFE]"}`}>
+                        <span aria-hidden="true" className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl transition-colors ${active ? "bg-[#007A94] text-white shadow-md shadow-[#007A94]/15" : "bg-[#F0F9FC] text-[#007A94]"}`}><Icon size={23} strokeWidth={1.7} /></span>
+                        <span className={`flex-1 text-sm font-bold leading-7 sm:text-base ${active ? "text-[#006176]" : "text-[#365C66]"}`}>{title(service, index)}</span>
+                        <span aria-hidden="true" className={`font-sans text-xs tabular-nums ${active ? "text-[#007A94]" : "text-[#9CBBC3]"}`}>{String(index + 1).padStart(2, "0")}</span>
+                      </button>
+                    </h3>
+                    {active && <div className="px-5 pb-5 pt-3 lg:hidden">
+                      <p className="text-sm leading-8 text-slate-500">{description(service, index)}</p>
+                      <Link to={service.to} className="mt-4 inline-flex items-center gap-3 rounded-xl bg-[#007A94] px-5 py-3 text-sm font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00C9F2]">{actionLabel}<ArrowUpLeft size={18} className={isRtl ? "" : "rotate-90"} /></Link>
+                    </div>}
+                  </div>
+                );
+              })}
+            </div>
+            <div className="relative hidden min-h-[520px] flex-col overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-[#004C5D] via-[#005F74] to-[#00313D] p-9 text-white lg:flex xl:p-11">
+              <div aria-hidden="true" className="pointer-events-none absolute -end-24 -top-28 h-96 w-96 rounded-full border-[55px] border-[#00C9F2]/10" />
+              <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -start-24 h-80 w-80 rounded-full bg-[#00C9F2]/10 blur-3xl" />
+              <div aria-hidden="true" className="relative flex items-center justify-between">
+                <span className="h-1 w-14 rounded-full bg-[#00C9F2]" />
+                <span className="font-sans text-xs tracking-widest text-[#A1EDFF]">{String(selectedIndex + 1).padStart(2, "0")} / {String(services.length).padStart(2, "0")}</span>
+              </div>
+              <motion.div key={selected.id} initial={reduceMotion ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="relative flex flex-1 flex-col items-start pt-10">
+                <span aria-hidden="true" className="mb-8 grid h-24 w-24 place-items-center rounded-[1.75rem] border border-[#63E1FA]/40 bg-gradient-to-br from-[#00C9F2]/30 to-[#00C9F2]/5 text-[#A1EDFF] shadow-[0_8px_0_rgba(0,24,33,0.2),inset_0_1px_0_rgba(255,255,255,0.2)]"><SelectedIcon size={44} strokeWidth={1.3} /></span>
+                <h3 className="text-2xl font-black leading-[1.7] xl:text-3xl">{title(selected, selectedIndex)}</h3>
+                <p className="mb-8 mt-4 text-sm leading-8 text-[#CFECF3]">{description(selected, selectedIndex)}</p>
+                <Link to={selected.to} className="group mt-auto inline-flex items-center gap-5 rounded-xl bg-white px-6 py-3.5 text-sm font-black text-[#007A94] shadow-lg shadow-[#00313D]/10 transition-colors hover:bg-[#DFF9FF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#63E1FA]">{actionLabel}<ArrowUpLeft size={20} className={isRtl ? "" : "rotate-90"} /></Link>
+              </motion.div>
+            </div>
           </div>
         </div>
       </div>

@@ -32,24 +32,24 @@ const CoreGoals = () => {
     <section
       dir={isRtl ? "rtl" : "ltr"}
       aria-labelledby="strategic-goals-title"
-      className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-[#00313D] to-slate-950 py-16 text-white md:py-24"
+      className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-[#00313D] to-slate-950 py-10 text-white md:py-14"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.035] [background-image:linear-gradient(white_1px,transparent_1px),linear-gradient(90deg,white_1px,transparent_1px)] [background-size:48px_48px]" />
-      <div className="container relative z-10 mx-auto px-6">
-        <div className="mb-7 md:mb-9">
+      <div className="home-section-content relative z-10">
+        <div className="">
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.4 }}
             transition={{ duration: 0.6 }}
-            className="mx-auto max-w-3xl text-center"
+            className="home-section-heading"
           >
             <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#2AD5F5]/20 bg-[#2AD5F5]/10 px-3 py-1.5 text-xs font-black uppercase tracking-[0.18em] text-[#63E1FA]">
               <Sparkles size={14} />
               {t("about_sections.goals.subtitle")}
             </span>
             <div className="flex items-center justify-center gap-3">
-<h2 id="strategic-goals-title" className="max-w-4xl text-3xl font-black leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+<h2 id="strategic-goals-title" className="home-section-title text-white">
               <Link to="/about" className="rounded-sm transition-colors hover:text-[#63E1FA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00C9F2]">{t("about_sections.goals.title")}</Link>
             </h2>
 <SectionArrow to="/about" label={t("about_sections.goals.title")} />
