@@ -12,7 +12,7 @@ const categories = [
   { value: "competitions", label: "مسابقات وجوائز" },
   { value: "stories", label: "قصص نجاح" },
 ];
-const emptyForm = { category: "news", news_type: "organization", title_ar: "", title_en: "", description_ar: "", description_en: "", event_date: "", location_ar: "", location_en: "", organization_ar: "", organization_en: "", external_url: "", is_published: true, image: null, remove_image: false, pdf: null, pdf_thumbnail: null };
+const emptyForm = { category: "news", news_type: "organization", release_type: "organization", title_ar: "", title_en: "", description_ar: "", description_en: "", event_date: "", location_ar: "", location_en: "", organization_ar: "", organization_en: "", external_url: "", is_published: true, image: null, remove_image: false, pdf: null, pdf_thumbnail: null };
 const fieldClass = "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#00C9F2] focus:ring-4 focus:ring-[#00C9F2]/10";
 const maxPdfSize = 20 * 1024 * 1024;
 
@@ -151,7 +151,7 @@ const ManageMediaCenter = ({ lockedCategory }) => {
     pdfSelection.current++;
     setPreparingPdf(false);
     setEditingId(item.id);
-    setForm({ category: item.category, news_type: item.news_type ?? "organization", title_ar: item.title_ar ?? "", title_en: item.title_en ?? "", description_ar: item.description_ar ?? "", description_en: item.description_en ?? "", event_date: item.event_date ? item.event_date.slice(0, 16) : "", location_ar: item.location_ar ?? "", location_en: item.location_en ?? "", organization_ar: item.organization_ar ?? "", organization_en: item.organization_en ?? "", external_url: item.external_url ?? "", is_published: Boolean(item.is_published), image: null, remove_image: false, pdf: null, pdf_thumbnail: null });
+    setForm({ category: item.category, news_type: item.news_type ?? "organization", release_type: item.release_type ?? "organization", title_ar: item.title_ar ?? "", title_en: item.title_en ?? "", description_ar: item.description_ar ?? "", description_en: item.description_en ?? "", event_date: item.event_date ? item.event_date.slice(0, 16) : "", location_ar: item.location_ar ?? "", location_en: item.location_en ?? "", organization_ar: item.organization_ar ?? "", organization_en: item.organization_en ?? "", external_url: item.external_url ?? "", is_published: Boolean(item.is_published), image: null, remove_image: false, pdf: null, pdf_thumbnail: null });
     setPreview(item.image_url ?? null); setPdfName(item.pdf_url ? "PDF محفوظ حالياً" : ""); setShowForm(true);
   };
   const closeForm = () => { if (!saving) { pdfSelection.current++; setPreparingPdf(false); setShowForm(false); setEditingId(null); setPreview(null); } };
@@ -181,6 +181,7 @@ const ManageMediaCenter = ({ lockedCategory }) => {
     Object.entries(form).forEach(([key, value]) => {
       if (["image", "pdf", "pdf_thumbnail"].includes(key) && !value) return;
       if (["news_type", "remove_image"].includes(key) && form.category !== (key === "news_type" ? "news" : "releases")) return;
+      if (key === "release_type" && form.category !== "releases") return;
       payload.append(key, ["is_published", "remove_image"].includes(key) ? (value ? "1" : "0") : value ?? "");
     });
     try {
@@ -220,28 +221,29 @@ const ManageMediaCenter = ({ lockedCategory }) => {
       )}
       {!loading && items.length > pageSize && <Pagination page={page} totalPages={totalPages} onPageChange={setPage} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" />}
       {showForm && <div onMouseDown={(e) => e.target === e.currentTarget && closeForm()} className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm"><form onSubmit={submit} className="my-auto w-full max-w-4xl rounded-2xl bg-white p-6 shadow-2xl"><div className="mb-6 flex justify-between"><h2 className="text-xl font-black">{editingId ? "تعديل المحتوى" : "إضافة محتوى"}</h2><button type="button" onClick={closeForm}><X /></button></div><div className="grid gap-5 md:grid-cols-2">
-        {lockedCategory ? <div className="rounded-xl border border-[#A1EDFF] bg-[#ECFCFF] px-4 py-3"><span className="text-xs font-bold text-[#00C9F2]">القسم</span><p className="mt-1 text-sm font-black text-[#004C5D]">{activeCategory?.label}</p></div> : <Field label="القسم *"><select className={fieldClass} value={form.category} onChange={(e) => { pdfSelection.current++; setPreparingPdf(false); setForm({ ...form, remove_image: false, category: e.target.value, news_type: "organization", organization_ar: "", organization_en: "", image: null, pdf: null, pdf_thumbnail: null }); setPreview(null); setPdfName(""); }}>{categories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>}
+        {lockedCategory ? <div className="rounded-xl border border-[#A1EDFF] bg-[#ECFCFF] px-4 py-3"><span className="text-xs font-bold text-[#00C9F2]">القسم</span><p className="mt-1 text-sm font-black text-[#004C5D]">{activeCategory?.label}</p></div> : <Field label="القسم *"><select className={fieldClass} value={form.category} onChange={(e) => { pdfSelection.current++; setPreparingPdf(false); setForm({ ...form, remove_image: false, category: e.target.value, news_type: "organization", release_type: "organization", organization_ar: "", organization_en: "", image: null, pdf: null, pdf_thumbnail: null }); setPreview(null); setPdfName(""); }}>{categories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>}
+        {form.category === "releases" && <Field label="نوع المصدر *"><select className={fieldClass} value={form.release_type} onChange={(e) => { pdfSelection.current++; setPreparingPdf(false); setForm({ ...form, release_type: e.target.value, pdf: null, pdf_thumbnail: null, external_url: "" }); setPdfName(""); }}><option value="organization">مصادر المنظمة</option><option value="other">مصادر أخرى</option></select></Field>}
         {form.category === "news" && <Field label="نوع الخبر *"><select className={fieldClass} value={form.news_type} onChange={(e) => setForm({ ...form, news_type: e.target.value })}><option value="organization">أخبار المنظمة</option><option value="related">أخبار ذات علاقة</option></select></Field>}
         <Field label="التاريخ"><input type="datetime-local" className={fieldClass} value={form.event_date} onChange={(e) => setForm({ ...form, event_date: e.target.value })} /></Field>
         <Field label="العنوان بالعربية *"><input className={fieldClass} required value={form.title_ar} onChange={(e) => setForm({ ...form, title_ar: e.target.value })} /></Field><Field label="العنوان بالإنجليزية"><input dir="ltr" className={fieldClass} value={form.title_en} onChange={(e) => setForm({ ...form, title_en: e.target.value })} /></Field>
         <Field label="الوصف بالعربية"><textarea rows="4" className={fieldClass} value={form.description_ar} onChange={(e) => setForm({ ...form, description_ar: e.target.value })} /></Field><Field label="الوصف بالإنجليزية"><textarea dir="ltr" rows="4" className={fieldClass} value={form.description_en} onChange={(e) => setForm({ ...form, description_en: e.target.value })} /></Field>
         {["news", "competitions"].includes(form.category) ? <Field label={form.category === "news" ? "الدولة (اختياري)" : "الدولة"}><select className={fieldClass} value={form.location_ar} onChange={(e) => setForm({ ...form, location_ar: e.target.value, location_en: countries.find((country) => country.nomPays === e.target.value)?.nameEn || e.target.value })}><option value="">بدون دولة</option>{form.location_ar && !countries.some((country) => country.nomPays === form.location_ar) && <option value={form.location_ar}>{form.location_ar}</option>}{countries.map((country) => <option key={country.code} value={country.nomPays}>{country.nomPays}</option>)}</select></Field> : <><Field label="المكان بالعربية"><input className={fieldClass} value={form.location_ar} onChange={(e) => setForm({ ...form, location_ar: e.target.value })} /></Field><Field label="المكان بالإنجليزية"><input dir="ltr" className={fieldClass} value={form.location_en} onChange={(e) => setForm({ ...form, location_en: e.target.value })} /></Field></>}
         {form.category === "competitions" && <><Field label="المنظمة بالعربية"><input className={fieldClass} placeholder="يمكن إضافتها مع الدولة أو بدونها" value={form.organization_ar} onChange={(e) => setForm({ ...form, organization_ar: e.target.value })} /></Field><Field label="المنظمة بالإنجليزية"><input dir="ltr" className={fieldClass} placeholder="Organization name" value={form.organization_en} onChange={(e) => setForm({ ...form, organization_en: e.target.value })} /></Field></>}
-        <Field label="رابط خارجي"><input dir="ltr" type="url" className={fieldClass} value={form.external_url} onChange={(e) => setForm({ ...form, external_url: e.target.value })} /></Field>
-        {form.category === "releases" ? (
+        {(form.category !== "releases" || form.release_type === "other") && <Field label="رابط الموقع"><input required={form.category === "releases"} dir="ltr" type="url" className={fieldClass} value={form.external_url} onChange={(e) => setForm({ ...form, external_url: e.target.value })} /></Field>}
+        {form.category === "releases" && form.release_type === "organization" ? (
           <Field label={`ملف PDF ${editingId ? "" : "*"}`}>
             <label className="flex h-28 cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-slate-200 bg-slate-50">
               <span className="flex gap-2 text-sm font-bold text-slate-500"><FileUp size={19} /> {pdfName || "اختر ملف PDF"}</span>
-              <input type="file" accept=".pdf,application/pdf" required={!editingId} className="hidden" onChange={handlePdfChange} />
+              <input type="file" accept=".pdf,application/pdf" required={!items.find((item) => item.id === editingId)?.pdf} className="hidden" onChange={handlePdfChange} />
             </label>
             {editingId && pdfName && items.find((item) => item.id === editingId)?.pdf && <button type="button" onClick={() => viewPdf(items.find((item) => item.id === editingId))} className="mt-2 inline-flex items-center gap-2 text-xs font-black text-[#007A94] hover:text-[#004C5D]"><Eye size={15} /> عرض ملف PDF المحفوظ</button>}
           </Field>
-        ) : (
+        ) : form.category !== "releases" ? (
           <Field label={form.category === "competitions" ? "شعار المسابقة أو الجائزة" : "الصورة"}><label className="flex h-28 cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-slate-200 bg-slate-50">{preview ? <img src={preview} alt="" className="h-full w-full object-contain" /> : <span className="flex gap-2 text-sm font-bold text-slate-500"><ImagePlus size={19} /> {form.category === "competitions" ? "اختر شعاراً" : "اختر صورة"}</span>}<input type="file" accept="image/*" className="hidden" onChange={(e) => { const file = e.target.files?.[0] ?? null; setForm({ ...form, image: file }); setPreview(file ? URL.createObjectURL(file) : null); }} /></label></Field>
-        )}
+        ) : null}
         {form.category === "releases" && <Field label="صورة الغلاف (اختيارية)">
           <label className="flex h-36 cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-slate-200 bg-slate-50">
-            {preview ? <img src={preview} alt="معاينة الغلاف" className="h-full w-full object-contain" /> : <span className="flex items-center gap-2 text-sm font-bold text-slate-500"><ImagePlus size={19} /> اختر صورة للغلاف</span>}
+            {preview ? <img src={preview} alt="معاينة الغلاف" onError={() => setPreview(null)} className="h-full w-full object-contain" /> : <span className="flex items-center gap-2 text-sm font-bold text-slate-500"><ImagePlus size={19} /> اختر صورة للغلاف</span>}
             <input type="file" accept="image/*" className="hidden" disabled={saving} onChange={(event) => {
               const file = event.target.files?.[0];
               if (!file) return;
@@ -255,8 +257,8 @@ const ManageMediaCenter = ({ lockedCategory }) => {
               event.target.value = "";
             }} />
           </label>
-          <p className="text-xs leading-6 text-slate-500">إذا اخترت صورة، ستظهر كغلاف. بدون صورة، تُستخدم الصفحة الأولى من PDF تلقائياً.</p>
-          {preview && <button type="button" disabled={saving} onClick={() => { setForm((current) => ({ ...current, image: null, remove_image: true })); setPreview(null); }} className="text-xs font-bold text-red-600">إزالة الصورة واستخدام الصفحة الأولى</button>}
+          <p className="text-xs leading-6 text-slate-500">{form.release_type === "organization" ? "إذا اخترت صورة، ستظهر كغلاف. بدون صورة، تُستخدم الصفحة الأولى من PDF تلقائياً." : "يمكنك إضافة صورة اختيارية للمصدر."}</p>
+          {(preview || (!form.remove_image && items.find((item) => item.id === editingId)?.image)) && <button type="button" disabled={saving} onClick={() => { setForm((current) => ({ ...current, image: null, remove_image: true })); setPreview(null); }} className="text-xs font-bold text-red-600">{form.release_type === "organization" ? "إزالة الصورة واستخدام الصفحة الأولى" : "إزالة الصورة"}</button>}
         </Field>}
         <label className="flex items-center gap-3 rounded-xl bg-slate-50 px-4 py-3"><input type="checkbox" checked={form.is_published} onChange={(e) => setForm({ ...form, is_published: e.target.checked })} className="h-5 w-5 accent-[#00C9F2]" /><span className="text-sm font-bold">نشر المحتوى للزوار</span></label>
       </div><div className="mt-6 flex justify-end gap-3"><button type="button" onClick={closeForm} className="rounded-xl border px-5 py-3 text-sm font-bold">إلغاء</button><button disabled={saving || preparingPdf} className="inline-flex items-center gap-2 rounded-xl bg-[#00C9F2] px-6 py-3 text-sm font-black text-white">{saving && <Loader2 size={17} className="animate-spin" />} حفظ</button></div></form></div>}

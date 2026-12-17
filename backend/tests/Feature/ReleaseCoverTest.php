@@ -75,3 +75,17 @@ it('keeps the previous cover if replacing the PDF fails', function () {
     expect($release->fresh()->image)->toBe($coverPath);
     Storage::disk('public')->assertExists($coverPath);
 });
+
+
+it('requires a website for other sources and removes PDF data when switching types', function () {
+    $payload = ['category' => 'releases', 'release_type' => 'other', 'title_ar' => 'Source', 'is_published' => true];
+    $this->postJson('/api/media-items', $payload)->assertUnprocessable()->assertJsonValidationErrors('external_url');
+    $this->postJson('/api/media-items', $payload + ['external_url' => 'https://example.com'])
+        ->assertCreated()->assertJsonPath('data.release_type', 'other')->assertJsonPath('data.pdf', null);
+    $release = MediaItem::create(['category' => 'releases', 'title_ar' => 'PDF source', 'pdf' => 'https://example.com/file.pdf', 'is_published' => true]);
+    $this->postJson('/api/media-items/'.$release->id, $payload + ['external_url' => 'https://example.com'])
+        ->assertOk()->assertJsonPath('data.pdf', null)->assertJsonPath('data.pdf_thumbnail', null);
+    $payload['release_type'] = 'organization';
+    $this->postJson('/api/media-items/'.$release->id, $payload)
+        ->assertUnprocessable()->assertJsonValidationErrors('pdf');
+});

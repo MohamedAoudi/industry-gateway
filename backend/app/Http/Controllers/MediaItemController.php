@@ -98,7 +98,7 @@ class MediaItemController extends Controller
             $this->deleteStoredFile($mediaItem->image);
             $data['image'] = $request->file('image')->store('media-center', 'public');
         }
-        if (! empty($data['pdf']) && $data['pdf'] !== $mediaItem->pdf) {
+        if (array_key_exists('pdf', $data) && $data['pdf'] !== $mediaItem->pdf) {
             $this->deleteStoredFile($mediaItem->pdf);
             $this->deleteStoredFile($mediaItem->pdf_thumbnail);
             $data['pdf_thumbnail'] = null;
@@ -125,7 +125,12 @@ class MediaItemController extends Controller
 
     private function validated(Request $request, bool $creating = false): array
     {
+        $existing = $request->route('mediaItem');
+        $isRelease = $request->input('category') === 'releases';
+        $type = $isRelease ? $request->input('release_type', $existing?->release_type ?? 'organization') : null;
+        $isPdf = $isRelease && $type === 'organization';
         $data = $request->validate([
+            'release_type' => ['nullable', Rule::in(['organization', 'other']), Rule::prohibitedIf(! $isRelease)],
             'category' => ['required', Rule::in(MediaItem::CATEGORIES)],
             'news_type' => [
                 Rule::requiredIf($request->input('category') === 'news'),
@@ -159,20 +164,20 @@ class MediaItemController extends Controller
             ],
             'remove_image' => [Rule::prohibitedIf($request->input('category') !== 'releases'), 'sometimes', 'boolean'],
             'pdf' => [
-                Rule::prohibitedIf($request->input('category') !== 'releases'),
-                Rule::requiredIf($creating && $request->input('category') === 'releases'),
+                Rule::prohibitedIf(! $isPdf),
+                Rule::requiredIf($isPdf && ! $existing?->pdf),
                 'nullable',
                 'file',
                 'mimes:pdf',
                 'max:20480',
             ],
             'pdf_thumbnail' => [
-                Rule::prohibitedIf($request->input('category') !== 'releases'),
+                Rule::prohibitedIf(! $isPdf),
                 'nullable',
                 'image',
                 'max:2048',
             ],
-            'external_url' => ['nullable', 'url', 'max:2048'],
+            'external_url' => [Rule::requiredIf($isRelease && $type === 'other'), 'nullable', 'url:http,https', 'max:2048'],
             'is_published' => ['required', 'boolean'],
         ], [
             'pdf.required' => 'ملف PDF مطلوب.',
@@ -191,6 +196,13 @@ class MediaItemController extends Controller
             $data['news_type'] = null;
         }
 
+        $data['release_type'] = $type;
+        if ($isRelease && $type === 'other') {
+            $data['pdf'] = null;
+            $data['pdf_thumbnail'] = null;
+        } elseif ($isPdf) {
+            $data['external_url'] = null;
+        }
         return $data;
     }
 

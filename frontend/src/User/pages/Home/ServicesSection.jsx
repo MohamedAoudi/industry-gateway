@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
+  ArrowUpLeft,
   Database,
   Network,
   Cpu,
@@ -69,11 +70,11 @@ const ServicesSection = () => {
     <section
       dir={isRtl ? "rtl" : "ltr"}
       aria-labelledby="home-services-title"
-      className="relative overflow-hidden bg-[#F2FCFF] py-12 md:py-16"
+      className="relative overflow-hidden bg-[#F2FCFF] py-16 md:py-24"
     >
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#A1EDFF] to-transparent" />
       <div className="container relative mx-auto px-6">
-        <div className="flex flex-col gap-6 md:gap-8">
+        <div className="flex flex-col gap-9 md:gap-12">
           <motion.header
             initial={reduceMotion ? false : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -83,12 +84,12 @@ const ServicesSection = () => {
           >
 
             <div className="flex items-center gap-3 justify-center">
-<h2 id="home-services-title" className="text-2xl font-black leading-snug tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
+<h2 id="home-services-title" className="text-3xl font-black leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
               <Link to="/linkingresearcherscompanies" className="rounded-sm transition-colors hover:text-[#007A94] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00C9F2]">{t("menu.services")}</Link>
             </h2>
 <SectionArrow to="/linkingresearcherscompanies" label={t("menu.services")} />
 </div>
-            <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-slate-600">
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-[#4C707B]">
               {t("services_section.subtitle")}
             </p>
             <div aria-hidden="true" className="mt-4 flex items-center justify-center gap-2">
@@ -98,7 +99,7 @@ const ServicesSection = () => {
             </div>
           </motion.header>
 
-          <div className="grid w-full gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid w-full gap-6 md:grid-cols-2 xl:grid-cols-3">
             {services.map((service, index) => {
               const Icon = service.icon;
               return (
@@ -112,24 +113,15 @@ const ServicesSection = () => {
                 >
                   <Link
                     to={service.to}
-                    className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#2AD5F5]/25 bg-gradient-to-br from-[#00C9F2] via-[#007A94] to-[#00313D] p-5 transition-[border-color,box-shadow,transform] duration-300 hover:border-[#63E1FA] hover:shadow-[0_16px_40px_-16px_rgba(0,76,93,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C9F2] focus-visible:ring-offset-4 motion-safe:hover:-translate-y-1"
+                    className="group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white p-6 shadow-[0_14px_40px_rgba(15,23,42,0.06)] transition-[border-color,box-shadow,transform] duration-300 hover:border-[#63E1FA] hover:shadow-[0_24px_55px_rgba(0,201,242,0.13)] motion-safe:hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00C9F2] focus-visible:ring-offset-4 sm:p-7"
                   >
-                    <span aria-hidden="true" className="absolute inset-x-7 top-0 h-0.5 origin-center scale-x-0 bg-white/60 transition-transform duration-300 group-hover:scale-x-100 group-focus-visible:scale-x-100" />
-                    <div className="mb-3 flex items-center justify-between gap-4">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/15 text-white">
-                        <Icon aria-hidden="true" size={20} strokeWidth={1.6} />
-                      </span>
-                      <span aria-hidden="true" className="font-sans text-sm font-semibold tabular-nums tracking-widest text-white/60">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
+                    <div className="mb-6 flex items-center justify-between gap-4">
+                      <span aria-hidden="true" className="grid h-14 w-14 place-items-center rounded-2xl border border-[#A1EDFF] bg-[#ECFCFF] text-[#007A94] transition-colors group-hover:border-[#00C9F2] group-hover:bg-[#00C9F2] group-hover:text-[#00313D]"><Icon size={26} strokeWidth={1.7} /></span>
+                      <span aria-hidden="true" className="font-sans text-sm font-bold text-[#007A94]/40">{String(index + 1).padStart(2, "0")}</span>
                     </div>
-                    <h3 className="text-base font-bold leading-7 text-white">
-                      {t(isRtl ? `services_section.items.${index}.title` : service.titleKey)}
-                    </h3>
-                    <p className="mt-2 text-sm leading-6 text-[#ECFCFF]/90">
-                      {t(isRtl ? `services_section.items.${index}.description` : service.descriptionKey)}
-                    </p>
-
+                    <h3 className="text-lg font-black leading-8 text-slate-900 transition-colors group-hover:text-[#007A94]">{t(isRtl ? `services_section.items.${index}.title` : service.titleKey)}</h3>
+                    <p className="mb-6 mt-3 text-sm leading-7 text-slate-500">{t(isRtl ? `services_section.items.${index}.description` : service.descriptionKey)}</p>
+                    <span aria-hidden="true" className="mt-auto flex justify-end border-t border-[#ECFCFF] pt-4 text-[#007A94]"><span className="grid h-9 w-9 place-items-center rounded-full border border-[#A1EDFF] bg-[#ECFCFF] transition-colors group-hover:border-[#00C9F2] group-hover:bg-[#00C9F2]"><ArrowUpLeft size={18} className={isRtl ? "" : "rotate-90"} /></span></span>
                   </Link>
                 </motion.article>
               );

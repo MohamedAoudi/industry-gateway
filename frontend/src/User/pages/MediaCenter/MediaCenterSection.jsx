@@ -230,6 +230,7 @@ const MediaCenterSection = () => {
           organizationAr: item.organization_ar,
           organizationEn: item.organization_en,
           newsType: item.news_type || "organization",
+          releaseType: item.release_type || "organization",
           image: item.image_url,
           pdf: item.pdf_url,
           pdfThumbnail: item.image_url || item.pdf_thumbnail_url,
@@ -471,7 +472,7 @@ const MediaCenterSection = () => {
                         <PdfCover3D url={item.pdf} thumbnailUrl={item.pdfThumbnail} title={getTitle(item)} />
                         <span className="absolute -bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/75 px-3 py-1.5 text-[9px] font-black uppercase tracking-[0.16em] text-[#A1EDFF] backdrop-blur-md">
                           <FileText size={11} />
-                          PDF
+                          {item.releaseType === "other" ? (isRtl ? "موقع" : "Website") : "PDF"}
                         </span>
                       </div>
                     </div>
@@ -480,7 +481,7 @@ const MediaCenterSection = () => {
                       <div className="flex flex-wrap items-center gap-3">
                         <span className="inline-flex items-center gap-2 rounded-full bg-[#ECFCFF] px-3 py-2 text-[10px] font-black uppercase tracking-[0.14em] text-[#007A94]">
                           <BookOpen size={13} />
-                          {t("interface.portal_publication", { defaultValue: isRtl ? "من إصدارات البوابة" : "Portal publication" })}
+                          {item.releaseType === "other" ? (isRtl ? "مصادر أخرى" : "Other sources") : (isRtl ? "مصادر المنظمة" : "Organization sources")}
                         </span>
                         {item.date && <span className="text-xs font-bold text-slate-400">{formatDate(item.date)}</span>}
                       </div>
@@ -493,13 +494,13 @@ const MediaCenterSection = () => {
                       </button>
 
                       <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-slate-100 pt-6">
-                        {/^https?:\/\//i.test(item.external_url || "") && (
+                        {item.releaseType === "other" && /^https?:\/\//i.test(item.external_url || "") && (
                           <a href={item.external_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-[#007A94] px-5 py-3 text-xs font-black text-white hover:bg-[#006176]">
-                            {isRtl ? "زيارة الرابط" : locale.startsWith("fr") ? "Visiter le lien" : "Visit link"}
+                            {isRtl ? "زيارة الموقع" : locale.startsWith("fr") ? "Visiter le lien" : "Visit link"}
                             <ExternalLink size={16} />
                           </a>
                         )}
-                        {item.pdf ? (
+                        {item.releaseType !== "other" && (item.pdf ? (
                           <a href={item.pdf} target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 rounded-xl bg-slate-950 px-5 py-3 text-xs font-black text-white shadow-lg transition-all hover:bg-[#00C9F2] hover:shadow-[#00C9F2]/20">
                             <BookOpen size={16} />
                             {t("interface.download_publication", { defaultValue: isRtl ? "تحميل الإصدار" : locale.startsWith("fr") ? "Télécharger la publication" : "Download publication" })}
@@ -507,7 +508,7 @@ const MediaCenterSection = () => {
                           </a>
                         ) : (
                           <span className="text-xs font-bold text-slate-400">{t("interface.file_unavailable", { defaultValue: isRtl ? "الملف غير متوفر" : "File unavailable" })}</span>
-                        )}
+                        ))}
                       </div>
                     </div>
                   </article>
@@ -596,10 +597,11 @@ const MediaCenterSection = () => {
             {selectedMediaItem.image && <img src={selectedMediaItem.image} alt="" className="max-h-72 w-full rounded-2xl object-cover" />}
             {selectedMediaItem.date && <div className="flex items-center gap-2 text-sm font-bold text-[#007A94]"><CalendarDays size={17} />{formatDate(selectedMediaItem.date)}</div>}
             {getLocation(selectedMediaItem) && <LocationLabel item={selectedMediaItem} location={getLocation(selectedMediaItem)} />}
+            {selectedMediaItem.category === "releases" && selectedMediaItem.releaseType !== "other" && selectedMediaItem.pdf && <a href={selectedMediaItem.pdf} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-xl bg-[#007A94] px-5 py-3 text-sm font-bold text-white">{isRtl ? "تحميل" : "Download"}</a>}
             <p className="whitespace-pre-line break-words text-sm leading-8 text-slate-600">{getDescription(selectedMediaItem)}</p>
-            {/^https?:\/\//i.test(selectedMediaItem.external_url || "") && (
+            {(selectedMediaItem.category !== "releases" || selectedMediaItem.releaseType === "other") && /^https?:\/\//i.test(selectedMediaItem.external_url || "") && (
               <a href={selectedMediaItem.external_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-[#007A94] px-5 py-3 text-sm font-bold text-white hover:bg-[#006176]">
-                {selectedMediaItem.category === "releases" ? (isRtl ? "زيارة الرابط" : locale.startsWith("fr") ? "Visiter le lien" : "Visit link") : selectedMediaItem.category === "news" ? t("media_page.read_more") : t("media_page.event_link", { defaultValue: isRtl ? "رابط الفعالية" : "Visit event website" })}<ExternalLink size={16} />
+                {selectedMediaItem.category === "releases" ? (isRtl ? "زيارة الموقع" : locale.startsWith("fr") ? "Visiter le lien" : "Visit link") : selectedMediaItem.category === "competitions" ? (isRtl ? "رابط الجائزة أو المسابقة" : locale.startsWith("fr") ? "Lien du prix ou du concours" : "Award or competition link") : selectedMediaItem.category === "news" ? t("media_page.read_more") : t("media_page.event_link", { defaultValue: isRtl ? "رابط الفعالية" : "Visit event website" })}<ExternalLink size={16} />
               </a>
             )}
           </div>
