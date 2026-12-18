@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useRef, useState } from "r
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Search, Database, ChevronDown, MapPin, ArrowLeft, Check, X } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import apiAdmin from "../../api/apiAdmin";
 import { databaseCategories } from "../../data/databaseCategories";
 
@@ -37,6 +37,7 @@ export const SearchPopupProvider = ({ children }) => {
   const { t, i18n } = useTranslation();
   const isRtl = i18n.language === "ar";
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [selectedCountry, setSelectedCountry] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -47,6 +48,12 @@ export const SearchPopupProvider = ({ children }) => {
   const searchBarRef = useRef(null);
   const searchDialogRef = useRef(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  useEffect(() => {
+    setSearchQuery("");
+    setActiveDropdown(null);
+    setIsSearchOpen(false);
+  }, [location.key]);
 
   useEffect(() => {
     if (!isSearchOpen) return;

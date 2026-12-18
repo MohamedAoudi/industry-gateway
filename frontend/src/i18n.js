@@ -104,7 +104,7 @@ i18n.use(initReactI18next).init({
         about_sections: {
           goals: {
             subtitle: "أهدافنا الاستراتيجية",
-            title: "نصيغ المستقبل بخطى ثابتة.",
+            title: "أهدافنا الاستراتيجية",
             g1: "توطين المعرفة والابتكار الصناعي",
             g1_desc: "نعمل على دمج أحدث التقنيات في الصناعات المحلية لتعزيز الاكتفاء الذاتي والقدرة التنافسية العربية.",
             g2: "تحويل البحوث إلى منتجات تجارية",
@@ -244,6 +244,13 @@ i18n.use(initReactI18next).init({
         },
 
         media_page: {
+          section_descriptions: {
+            news: "تابع آخر أخبار البوابة والمبادرات والشراكات في مجال البحث والابتكار الصناعي العربي.",
+            events: "اكتشف الفعاليات والملتقيات وورش العمل التي تجمع الباحثين والمبتكرين والمؤسسات الصناعية العربية.",
+            releases: "تصفّح الإصدارات والتقارير والأدلة والمصادر المعرفية الداعمة للبحث والابتكار الصناعي العربي.",
+            competitions: "تعرّف على المسابقات والجوائز وفرص المشاركة التي تحتفي بالتميّز وتشجّع الابتكار الصناعي العربي.",
+            stories: "استلهم من قصص نجاح الباحثين ورواد الأعمال والمؤسسات في تحويل الأفكار إلى إنجازات صناعية ملموسة."
+          },
           eyebrow: "نبض الصناعة والابتكار",
           subtitle: "تابع أخبار البوابة والفعاليات والإصدارات والجوائز وقصص النجاح في منظومة البحث والابتكار الصناعي العربي.",
           browse: "تصفح القسم",
@@ -810,6 +817,13 @@ i18n.use(initReactI18next).init({
         media_page: {
           eyebrow: "Industry and innovation pulse",
           subtitle: "Follow portal news, events, publications, awards and success stories across the Arab research and industrial innovation ecosystem.",
+          section_descriptions: {
+            news: "Follow the latest portal news, initiatives and partnerships in Arab research and industrial innovation.",
+            events: "Discover events, forums and workshops bringing together researchers, innovators and Arab industrial institutions.",
+            releases: "Explore publications, reports, guides and knowledge resources supporting Arab research and industrial innovation.",
+            competitions: "Discover competitions, awards and opportunities celebrating excellence and encouraging Arab industrial innovation.",
+            stories: "Find inspiration in researchers, entrepreneurs and institutions turning ideas into tangible industrial achievements."
+          },
           browse: "Browse section",
           read_more: "Read more"
         },

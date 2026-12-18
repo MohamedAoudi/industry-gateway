@@ -38,21 +38,20 @@ const tabs = [
 ];
 
 const PdfCover3D = ({ url, thumbnailUrl, title }) => {
-  if (!url || !thumbnailUrl) {
+  if (!thumbnailUrl) {
     return (
-      <span className="grid h-56 w-40 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/10 text-[#D0F6FF] shadow-2xl">
+      <span className="grid h-64 w-56 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/10 text-[#D0F6FF] shadow-2xl">
         <FileText size={38} />
       </span>
     );
   }
 
+  const Cover = url ? "a" : "span";
   return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noreferrer"
+    <Cover
+      {...(url ? { href: url, target: "_blank", rel: "noopener noreferrer" } : {})}
       aria-label={title}
-      className="group/cover relative mx-auto block h-56 w-40 shrink-0 [perspective:1000px]"
+      className="group/cover relative mx-auto block h-64 w-56 shrink-0 [perspective:1000px]"
     >
       <span className="absolute bottom-0 left-3 right-0 h-5 rounded-[50%] bg-slate-950/25 blur-md transition-all duration-500 group-hover/cover:scale-110" />
       <span className="absolute inset-y-2 -left-1 w-4 rounded-l-md bg-gradient-to-r from-slate-950 to-[#006176] shadow-lg [transform:rotateY(-18deg)]" />
@@ -60,7 +59,7 @@ const PdfCover3D = ({ url, thumbnailUrl, title }) => {
         <img src={thumbnailUrl} alt="" className="pointer-events-none h-full w-full object-contain object-top" />
         <span className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/10 via-transparent to-white/10" />
       </span>
-    </a>
+    </Cover>
   );
 };
 
@@ -190,7 +189,7 @@ const MediaCenterSection = () => {
   const pendingFocusRef = useRef(null);
   const handledFocusRef = useRef("");
   const resultsRef = useRef(null);
-  const pageSize = ["news", "events"].includes(activeTab) ? 6 : 2;
+  const pageSize = activeTab === "releases" ? 9 : ["news", "events"].includes(activeTab) ? 6 : 2;
   const currentTab = tabs.find((tab) => tab.id === activeTab);
   const CurrentIcon = currentTab.icon;
 
@@ -327,8 +326,12 @@ const MediaCenterSection = () => {
           <h1 className="mx-auto max-w-4xl text-5xl font-black leading-tight tracking-tight sm:text-6xl lg:text-7xl">
             {t("menu.media_center")}
           </h1>
+          <div className="mt-5 inline-flex items-center gap-3 rounded-full border border-[#63E1FA]/30 bg-[#00C9F2]/10 px-5 py-2.5 text-lg font-bold text-[#A1EDFF] backdrop-blur-sm">
+            <CurrentIcon aria-hidden="true" size={23} strokeWidth={1.7} />
+            <span>{t(currentTab?.labelKey || "menu.media_center")}</span>
+          </div>
           <p className="mx-auto mt-6 max-w-3xl text-lg leading-9 text-[#ECFCFF]/70">
-            {t("media_page.subtitle")}
+            {t(`media_page.section_descriptions.${activeTab}`)}
           </p>
         </motion.div>
       </section>
@@ -417,13 +420,13 @@ const MediaCenterSection = () => {
                           <CalendarDays size={14} />
                           {item.date && formatDate(item.date)}
                         </span>
-                        <h3 className="mb-3 mt-3 line-clamp-3 text-xl font-black leading-8 text-slate-900">{getTitle(item)}</h3>
+                        <h3 className="mb-3 mt-3 line-clamp-3 text-justify text-base font-black leading-7 text-slate-900">{getTitle(item)}</h3>
                       {getLocation(item) && (
                         <div className="mb-3">
                           <LocationLabel item={item} location={getLocation(item)} />
                         </div>
                       )}
-                      <p className="line-clamp-3 min-h-[5.25rem] text-sm leading-7 text-slate-500">{getDescription(item)}</p>
+                      <p className="line-clamp-2 min-h-14 text-sm leading-7 text-slate-500">{getDescription(item)}</p>
                       <span className="mt-auto inline-flex items-center gap-2 pt-5 text-xs font-black uppercase tracking-[0.13em] text-[#007A94]">
                         {t("media_page.read_more")}
                         <ArrowLeft size={14} className={isRtl ? "" : "rotate-180"} />
@@ -461,15 +464,15 @@ const MediaCenterSection = () => {
             )}
 
             {!loading && items.length > 0 && activeTab === "releases" && (
-              <div className="grid gap-7 xl:grid-cols-2">
+              <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                 {paginatedItems.map((item) => (
-                  <article id={`media-item-${item.id}`} key={item.id} className={`group relative flex min-h-[360px] scroll-mt-28 flex-col overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-[0_18px_55px_rgba(15,23,42,0.07)] transition-all duration-500 hover:-translate-y-1.5 hover:border-[#63E1FA] hover:shadow-[0_30px_70px_rgba(0,201,242,0.14)] sm:flex-row ${focusClass(item)}`}>
-                    <div className="relative flex min-h-[300px] w-full shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-slate-950 via-[#00313D] to-[#006176] px-8 py-10 sm:w-[46%]">
+                  <article id={`media-item-${item.id}`} key={item.id} className={`group relative flex min-h-[360px] scroll-mt-28 flex-col overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-[0_18px_55px_rgba(15,23,42,0.07)] transition-all duration-500 hover:-translate-y-1.5 hover:border-[#63E1FA] hover:shadow-[0_30px_70px_rgba(0,201,242,0.14)] ${focusClass(item)}`}>
+                    <div className="relative flex w-full shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-slate-950 via-[#00313D] to-[#006176] px-4 py-3">
                       <div className="pointer-events-none absolute -left-14 -top-16 h-48 w-48 rounded-full border-[32px] border-white/[0.035]" />
                       <div className="pointer-events-none absolute -bottom-20 -right-16 h-56 w-56 rounded-full bg-[#2AD5F5]/10 blur-2xl" />
                       <div className="pointer-events-none absolute inset-0 opacity-[0.035] [background-image:linear-gradient(white_1px,transparent_1px),linear-gradient(90deg,white_1px,transparent_1px)] [background-size:28px_28px]" />
                       <div className="relative">
-                        <PdfCover3D url={item.pdf} thumbnailUrl={item.pdfThumbnail} title={getTitle(item)} />
+                        <PdfCover3D url={item.releaseType === "other" ? (/^https?:\/\//i.test(item.external_url || "") ? item.external_url : null) : item.pdf} thumbnailUrl={item.pdfThumbnail} title={getTitle(item)} />
                         <span className="absolute -bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/15 bg-slate-950/75 px-3 py-1.5 text-[9px] font-black uppercase tracking-[0.16em] text-[#A1EDFF] backdrop-blur-md">
                           <FileText size={11} />
                           {item.releaseType === "other" ? (isRtl ? "موقع" : "Website") : "PDF"}
@@ -478,16 +481,13 @@ const MediaCenterSection = () => {
                     </div>
 
                     <div className="relative flex flex-1 flex-col p-7 sm:p-8">
-                      <div className="flex flex-wrap items-center gap-3">
-                        <span className="inline-flex items-center gap-2 rounded-full bg-[#ECFCFF] px-3 py-2 text-[10px] font-black uppercase tracking-[0.14em] text-[#007A94]">
-                          <BookOpen size={13} />
-                          {item.releaseType === "other" ? (isRtl ? "مصادر أخرى" : "Other sources") : (isRtl ? "مصادر المنظمة" : "Organization sources")}
-                        </span>
-                        {item.date && <span className="text-xs font-bold text-slate-400">{formatDate(item.date)}</span>}
-                      </div>
+                      {(getLocation(item) || item.locationAr || item.locationEn) && (
+                        <LocationLabel item={item} location={getLocation(item) || item.locationAr || item.locationEn} className="w-fit rounded-full bg-[#ECFCFF] px-3 py-2 text-[#007A94]" />
+                      )}
+                      {item.date && <span className="text-xs font-bold text-slate-400">{formatDate(item.date)}</span>}
 
                       <h3 className="mt-6 text-2xl font-black leading-10 text-slate-950 transition-colors group-hover:text-[#006176]">{getTitle(item)}</h3>
-                      <p className="mt-4 line-clamp-4 text-sm leading-8 text-slate-500">{getDescription(item)}</p>
+                      <p className="mt-4 line-clamp-4 text-justify text-sm leading-8 text-slate-500">{getDescription(item)}</p>
                       <button type="button" onClick={() => setSelectedMediaItem({ ...item, category: "releases" })} aria-haspopup="dialog" className="mb-5 mt-3 inline-flex items-center gap-2 self-start text-sm font-bold text-[#007A94] hover:text-[#006176]">
                         {t("media_page.read_more")}
                         <ArrowLeft size={15} className={isRtl ? "" : "rotate-180"} />

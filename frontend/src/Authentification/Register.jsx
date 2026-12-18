@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import apiAdmin from '../api/apiAdmin';
 import { useTranslation } from "react-i18next";
 import { emptyRegistrationForm } from './RegistrationProfileFields';
@@ -8,7 +8,11 @@ import { buildRegistrationPayload, pendingRegistrationMessage } from '../data/re
 
 
 const Register = () => {
-    const [formData, setFormData] = useState(emptyRegistrationForm);
+    const [searchParams] = useSearchParams();
+    const [formData, setFormData] = useState(() => ({
+        ...emptyRegistrationForm,
+        account_type: searchParams.get('account_type') === 'expert' ? 'expert' : emptyRegistrationForm.account_type,
+    }));
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const navigate = useNavigate();

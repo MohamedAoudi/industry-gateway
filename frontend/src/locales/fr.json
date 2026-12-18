@@ -394,6 +394,13 @@
     }
   },
   "media_page": {
+    "section_descriptions": {
+      "news": "Suivez les dernières actualités, initiatives et collaborations du portail dans la recherche et l’innovation industrielle arabes.",
+      "events": "Découvrez les événements, forums et ateliers réunissant chercheurs, innovateurs et institutions industrielles arabes.",
+      "releases": "Consultez les publications, rapports, guides et ressources consacrés à la recherche et à l’innovation industrielle arabes.",
+      "competitions": "Découvrez les concours, prix et possibilités de participation qui récompensent l’excellence et encouragent l’innovation industrielle arabe.",
+      "stories": "Inspirez-vous des réussites de chercheurs, entrepreneurs et institutions qui transforment leurs idées en réalisations industrielles concrètes."
+    },
     "event_link": "Consulter le site de l’événement",
     "eyebrow": "Au rythme de l’industrie et de l’innovation",
     "subtitle": "Suivez les actualités, événements, publications, prix et réussites de l’écosystème arabe de recherche et d’innovation industrielle.",

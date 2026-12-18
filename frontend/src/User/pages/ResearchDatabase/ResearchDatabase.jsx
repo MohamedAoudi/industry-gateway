@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import apiAdmin from "../../../api/apiAdmin";
+import ExpertRegistrationPrompt from "../../components/ExpertRegistrationPrompt";
 import { databaseCategories as categoryConfig } from "../../../data/databaseCategories";
 
 const allCategoriesConfig = {
@@ -632,6 +633,7 @@ const ResearchDatabase = () => {
           )}
         </section>
       </main>
+      {activeCategory.key === "experts-specialists" && <ExpertRegistrationPrompt />}
 
       {selectedRecord && (
         <div
