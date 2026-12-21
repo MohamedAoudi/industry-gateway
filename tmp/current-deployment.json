@@ -1,10 +1,14 @@
 {
-  "release": "/home/aoudi/airip-release-20261218T113047Z",
+  "release": "/home/aoudi/airip-release-20261221T090921Z",
   "files": [
+    "frontend/src/i18n.js",
+    "frontend/src/User/pages/About/AboutSection.jsx",
     "frontend/src/User/pages/Home/CoreGoals.css",
     "frontend/src/User/pages/Home/CoreGoals.jsx"
   ],
   "existing": [
+    "frontend/src/i18n.js",
+    "frontend/src/User/pages/About/AboutSection.jsx",
     "frontend/src/User/pages/Home/CoreGoals.css",
     "frontend/src/User/pages/Home/CoreGoals.jsx",
     "frontend/dist/index.html"

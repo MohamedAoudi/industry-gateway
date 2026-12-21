@@ -214,19 +214,18 @@ const AboutPage = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.5, delay: index * 0.06 }}
-                  className="group relative overflow-hidden rounded-[1.4rem] border border-[#2AD5F5]/25 bg-gradient-to-br from-[#00C9F2] via-[#007A94] to-[#00313D] p-6 shadow-[0_12px_30px_rgba(15,23,42,0.06)] transition-all duration-300 hover:-translate-y-1 hover:border-[#63E1FA] hover:shadow-[0_20px_45px_rgba(0,201,242,0.12)]"
+                  className="strategic-goal"
                 >
-                  <div className={`absolute top-0 h-full w-1 bg-gradient-to-b from-[#00C9F2] to-[#00C9F2] ${isRtl ? "right-0" : "left-0"}`} />
-                  <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-[#D0F6FF]/70 blur-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="grid h-11 w-11 place-items-center rounded-xl border border-white/20 bg-white/15 text-white transition-colors group-hover:bg-white/25">
-                      <Icon size={20} />
+                  <Icon aria-hidden="true" className="strategic-goal__watermark" strokeWidth={1.2} />
+                  <div className="strategic-goal__heading">
+                    <span aria-hidden="true" className="strategic-goal__icon">
+                      <Icon size={24} strokeWidth={1.5} />
                     </span>
-                    <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm font-black text-white/80">
+                    <span aria-hidden="true" className="strategic-goal__number">
                       {String(index + 1).padStart(2, "0")}
                     </span>
                   </div>
-                  <p className="mt-6 text-base font-bold leading-8 text-white">
+                  <p>
                     {t(`about_platform.goals.g${index + 1}`)}
                   </p>
                 </motion.article>
@@ -261,3 +260,4 @@ const AboutPage = () => {
 };
 
 export default AboutPage;
+import "../Home/CoreGoals.css";

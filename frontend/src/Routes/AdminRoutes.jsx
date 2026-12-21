@@ -62,12 +62,12 @@ const AdminRoutes = () => (
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="users" element={<ManageUsers />} />
         <Route path="profile" element={<ProfilePage />} />
-        <Route path="media-center/news" element={<ManageMediaCenter lockedCategory="news" />} />
+        <Route path="media-center/news" element={<ManageMediaCenter key="news" lockedCategory="news" />} />
         <Route path="media-center" element={<Navigate to="/admin/media-center/news" replace />} />
-        <Route path="media-center/events" element={<ManageMediaCenter lockedCategory="events" />} />
-        <Route path="media-center/releases" element={<ManageMediaCenter lockedCategory="releases" />} />
-        <Route path="media-center/competitions" element={<ManageMediaCenter lockedCategory="competitions" />} />
-        <Route path="media-center/stories" element={<ManageMediaCenter lockedCategory="stories" />} />
+        <Route path="media-center/events" element={<ManageMediaCenter key="events" lockedCategory="events" />} />
+        <Route path="media-center/releases" element={<ManageMediaCenter key="releases" lockedCategory="releases" />} />
+        <Route path="media-center/competitions" element={<ManageMediaCenter key="competitions" lockedCategory="competitions" />} />
+        <Route path="media-center/stories" element={<ManageMediaCenter key="stories" lockedCategory="stories" />} />
         <Route path="researchers" element={<ResearchersList />} />
         <Route path="research-database/research-innovation-ai" element={<ManageResearchDatabase lockedCategory="research-innovation-ai" />} />
         <Route path="research-database/universities" element={<ManageResearchDatabase lockedCategory="universities" />} />

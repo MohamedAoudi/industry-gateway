@@ -330,7 +330,7 @@ const MediaCenterSection = () => {
             <CurrentIcon aria-hidden="true" size={23} strokeWidth={1.7} />
             <span>{t(currentTab?.labelKey || "menu.media_center")}</span>
           </div>
-          <p className="mx-auto mt-6 max-w-3xl text-lg leading-9 text-[#ECFCFF]/70">
+          <p className="hero-description mx-auto mt-6 max-w-3xl text-center text-lg leading-9 text-[#ECFCFF]/70">
             {t(`media_page.section_descriptions.${activeTab}`)}
           </p>
         </motion.div>

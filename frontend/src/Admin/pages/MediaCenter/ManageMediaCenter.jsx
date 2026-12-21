@@ -89,19 +89,30 @@ const ManageMediaCenter = ({ lockedCategory }) => {
   useEffect(() => () => { if (preview?.startsWith("blob:")) URL.revokeObjectURL(preview); }, [preview]);
   const [pdfName, setPdfName] = useState("");
   const [page, setPage] = useState(1);
-  const pageSize = category === "news" ? 6 : 2;
-  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
-  const paginatedItems = items.slice((page - 1) * pageSize, page * pageSize);
+  const [totalPages, setTotalPages] = useState(1);
+  const pageSize = 6;
+  const loadSequence = useRef(0);
 
   const loadItems = async () => {
+    const sequence = ++loadSequence.current;
     setLoading(true);
     try {
-      const { data } = await apiAdmin.get("/media-items/admin", { params: { category } });
+      const { data } = await apiAdmin.get("/media-items/admin", { params: { category, page, per_page: pageSize } });
+      if (sequence !== loadSequence.current) return;
+      const lastPage = Math.max(1, data.last_page ?? 1);
+      setTotalPages(lastPage);
+      if (page > lastPage) {
+        setPage(lastPage);
+        return;
+      }
       setItems(data.data ?? []);
-    } catch { toast.error("تعذر تحميل محتوى المركز الإعلامي"); }
-    finally { setLoading(false); }
+    } catch { if (sequence === loadSequence.current) toast.error("تعذر تحميل محتوى المركز الإعلامي"); }
+    finally { if (sequence === loadSequence.current) setLoading(false); }
   };
-  useEffect(() => { loadItems(); }, [category]);
+  useEffect(() => {
+    loadItems();
+    return () => { loadSequence.current++; };
+  }, [category, page]);
   useEffect(() => { if (lockedCategory) setCategory(lockedCategory); }, [lockedCategory]);
   useEffect(() => { setPage(1); }, [category]);
   useEffect(() => {
@@ -197,7 +208,7 @@ const ManageMediaCenter = ({ lockedCategory }) => {
   };
   const remove = async (item) => {
     if (!window.confirm(`هل تريد حذف «${item.title_ar}»؟`)) return;
-    try { await apiAdmin.delete(`/media-items/${item.id}`); setItems((current) => current.filter((entry) => entry.id !== item.id)); toast.success("تم حذف المحتوى"); }
+    try { await apiAdmin.delete(`/media-items/${item.id}`); toast.success("تم حذف المحتوى"); await loadItems(); }
     catch { toast.error("تعذر حذف المحتوى"); }
   };
 
@@ -209,17 +220,17 @@ const ManageMediaCenter = ({ lockedCategory }) => {
         <button onClick={openCreate} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#00C9F2] px-5 py-3 text-sm font-black text-white"><Plus size={18} /> إضافة محتوى</button>
       </header>
       {!lockedCategory && <nav className="grid gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm sm:grid-cols-2 lg:grid-cols-5">
-        {categories.map((item) => <button key={item.value} onClick={() => setCategory(item.value)} className={`rounded-xl px-4 py-3 text-sm font-black ${category === item.value ? "bg-[#00C9F2] text-white" : "text-slate-500 hover:bg-[#ECFCFF]"}`}>{item.label}</button>)}
+        {categories.map((item) => <button key={item.value} onClick={() => { setPage(1); setCategory(item.value); }} className={`rounded-xl px-4 py-3 text-sm font-black ${category === item.value ? "bg-[#00C9F2] text-white" : "text-slate-500 hover:bg-[#ECFCFF]"}`}>{item.label}</button>)}
       </nav>}
       {loading ? <div className="flex min-h-64 items-center justify-center rounded-2xl bg-white text-[#007A94]"><Loader2 className="animate-spin" size={30} /></div> : items.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-14 text-center text-slate-500">لا يوجد محتوى في هذا القسم.</div> : (
         <div className="grid gap-4 lg:grid-cols-2">
-          {paginatedItems.map((item) => <article key={item.id} className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          {items.map((item) => <article key={item.id} className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             {item.category === "releases" ? <AdminPdfCover item={item} /> : <div className="grid h-20 w-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#ECFCFF] text-[#007A94]">{item.image_url ? <img src={item.image_url} alt="" className="h-full w-full object-cover" /> : <CalendarDays size={24} />}</div>}
             <div className="min-w-0 flex-1"><div className="flex justify-between gap-2"><h2 className="font-black text-slate-900">{item.title_ar}</h2><span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ${item.is_published ? "bg-[#ECFCFF] text-[#007A94]" : "bg-slate-100 text-slate-500"}`}>{item.is_published ? <Eye size={12} /> : <EyeOff size={12} />}</span></div>{item.category === "news" && <span className="mt-2 inline-flex rounded-full bg-[#ECFCFF] px-2.5 py-1 text-[11px] font-black text-[#007A94]">{item.news_type === "related" ? "أخبار ذات علاقة" : "أخبار المنظمة"}</span>}<MediaDescription item={item} /><div className="mt-4 flex flex-wrap gap-2">{item.category === "releases" && item.pdf && <button type="button" onClick={() => viewPdf(item)} className="inline-flex items-center gap-2 rounded-lg bg-[#ECFCFF] px-3 py-2 text-xs font-black text-[#007A94] hover:bg-[#D0F6FF]"><Eye size={15} /> عرض PDF</button>}<button onClick={() => openEdit(item)} className="rounded-lg bg-slate-100 p-2 text-slate-600 hover:text-[#007A94]"><Pencil size={15} /></button><button onClick={() => remove(item)} className="rounded-lg bg-red-50 p-2 text-red-600"><Trash2 size={15} /></button></div></div>
           </article>)}
         </div>
       )}
-      {!loading && items.length > pageSize && <Pagination page={page} totalPages={totalPages} onPageChange={setPage} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" />}
+      {totalPages > 1 && <Pagination page={page} totalPages={totalPages} onPageChange={setPage} disabled={loading} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" />}
       {showForm && <div onMouseDown={(e) => e.target === e.currentTarget && closeForm()} className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm"><form onSubmit={submit} className="my-auto w-full max-w-4xl rounded-2xl bg-white p-6 shadow-2xl"><div className="mb-6 flex justify-between"><h2 className="text-xl font-black">{editingId ? "تعديل المحتوى" : "إضافة محتوى"}</h2><button type="button" onClick={closeForm}><X /></button></div><div className="grid gap-5 md:grid-cols-2">
         {lockedCategory ? <div className="rounded-xl border border-[#A1EDFF] bg-[#ECFCFF] px-4 py-3"><span className="text-xs font-bold text-[#00C9F2]">القسم</span><p className="mt-1 text-sm font-black text-[#004C5D]">{activeCategory?.label}</p></div> : <Field label="القسم *"><select className={fieldClass} value={form.category} onChange={(e) => { pdfSelection.current++; setPreparingPdf(false); setForm({ ...form, remove_image: false, category: e.target.value, news_type: "organization", release_type: "organization", organization_ar: "", organization_en: "", image: null, pdf: null, pdf_thumbnail: null }); setPreview(null); setPdfName(""); }}>{categories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>}
         {form.category === "releases" && <Field label="نوع المصدر *"><select className={fieldClass} value={form.release_type} onChange={(e) => { pdfSelection.current++; setPreparingPdf(false); setForm({ ...form, release_type: e.target.value, pdf: null, pdf_thumbnail: null, external_url: "" }); setPdfName(""); }}><option value="organization">مصادر المنظمة</option><option value="other">مصادر أخرى</option></select></Field>}

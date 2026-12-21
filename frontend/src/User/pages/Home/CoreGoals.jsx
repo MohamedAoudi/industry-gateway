@@ -47,6 +47,9 @@ const CoreGoals = () => {
             </h2>
 <SectionArrow to="/about" label={t("about_sections.goals.title")} />
 </div>
+            <p className="max-w-2xl text-sm leading-7 text-slate-500">
+              {t("about_sections.goals.count_label")}
+            </p>
           </motion.div>
 
         </div>

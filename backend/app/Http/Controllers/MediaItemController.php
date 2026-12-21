@@ -25,14 +25,18 @@ class MediaItemController extends Controller
     public function adminIndex(Request $request)
     {
         $this->authorizeAdministrator($request);
-        $data = $request->validate(['category' => ['nullable', Rule::in(MediaItem::CATEGORIES)]]);
+        $data = $request->validate([
+            'category' => ['nullable', Rule::in(MediaItem::CATEGORIES)],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+        ]);
 
         return MediaItem::query()
             ->when($data['category'] ?? null, fn ($query, $category) => $query->where('category', $category))
             ->orderByRaw('CASE WHEN event_date IS NULL THEN 1 ELSE 0 END')
             ->orderByDesc('event_date')
             ->orderByDesc('created_at')
-            ->paginate(100);
+            ->orderByDesc('id')
+            ->paginate($data['per_page'] ?? 100);
     }
 
     public function showPublishedPdf(MediaItem $mediaItem)
