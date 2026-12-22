@@ -189,7 +189,7 @@ const MediaCenterSection = () => {
   const pendingFocusRef = useRef(null);
   const handledFocusRef = useRef("");
   const resultsRef = useRef(null);
-  const pageSize = activeTab === "releases" ? 9 : ["news", "events"].includes(activeTab) ? 6 : 2;
+  const pageSize = activeTab === "releases" ? 9 : ["news", "events", "competitions"].includes(activeTab) ? 6 : 2;
   const currentTab = tabs.find((tab) => tab.id === activeTab);
   const CurrentIcon = currentTab.icon;
 
@@ -517,41 +517,41 @@ const MediaCenterSection = () => {
             )}
 
             {!loading && items.length > 0 && activeTab === "competitions" && (
-              <div className="grid gap-5">
+              <div className="grid gap-4 xl:grid-cols-2">
                 {paginatedItems.map((item) => (
-                  <article id={`media-item-${item.id}`} key={item.id} className={`group relative flex scroll-mt-28 flex-col overflow-hidden rounded-[1.75rem] border border-[#D0F6FF] bg-white shadow-sm md:min-h-[325px] md:flex-row ${focusClass(item)}`}>
-                    <div className="relative flex shrink-0 items-center justify-center overflow-hidden bg-[#007A94] p-7 md:w-[29%]">
+                  <article id={`media-item-${item.id}`} key={item.id} className={`group relative flex scroll-mt-28 flex-col overflow-hidden rounded-[1.25rem] border border-[#D0F6FF] bg-white shadow-sm sm:flex-row ${focusClass(item)}`}>
+                    <div className="relative flex shrink-0 items-center justify-center overflow-hidden bg-[#007A94] p-4 sm:w-[28%]">
                       <div className="pointer-events-none absolute -end-16 -top-20 h-56 w-56 rounded-full border border-white/10" />
                       <div className="pointer-events-none absolute -bottom-32 -start-24 h-80 w-80 rounded-full border-[30px] border-white/[0.04]" />
-                      <span className="absolute end-5 top-5 grid h-8 w-8 place-items-center rounded-full border border-amber-300/25 text-amber-300/60"><Trophy size={15} /></span>
-                      <div className="relative grid h-56 w-full max-w-64 place-items-center overflow-hidden rounded-2xl bg-white p-6 md:h-full md:min-h-64">
+                      <span className="absolute end-2 top-2 grid h-6 w-6 place-items-center rounded-full border border-amber-300/25 text-amber-300/60"><Trophy size={12} /></span>
+                      <div className="relative grid h-36 w-full max-w-36 place-items-center overflow-hidden rounded-xl bg-white p-3">
                         {item.image ? (
-                          <img src={item.image} alt="" className="h-full max-h-60 w-full object-contain transition-transform duration-500 group-hover:scale-105" />
+                          <img src={item.image} alt="" className="h-full max-h-32 w-full object-contain transition-transform duration-500 group-hover:scale-105" />
                         ) : (
-                          <Trophy size={72} strokeWidth={1.5} className="text-[#007A94]" />
+                          <Trophy size={48} strokeWidth={1.5} className="text-[#007A94]" />
                         )}
                       </div>
                     </div>
 
-                    <div className="relative flex min-w-0 flex-1 flex-col p-6 sm:p-8">
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <span className="inline-flex items-center gap-2 rounded-full border border-[#c9b66d]/30 bg-[#d8cc95]/15 px-3 py-1.5 text-[11px] font-black text-[#007A94]">
+                    <div className="relative flex min-w-0 flex-1 flex-col p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-2 rounded-full border border-[#c9b66d]/30 bg-[#d8cc95]/15 px-2 py-1 text-[10px] font-black text-[#007A94]">
                           <Trophy size={14} className="text-[#bca44d]" />
                           {t("submenu.media_center.competitions_prizes")}
                         </span>
                         {getLocation(item) && <LocationLabel item={item} location={getLocation(item)} />}
                       </div>
 
-                      <h3 className="mt-5 text-2xl font-black leading-tight text-[#004C5D] sm:text-[27px] sm:leading-[1.4]">{getTitle(item)}</h3>
-                      <p className="mt-3 line-clamp-3 text-sm leading-7 text-slate-500">{getDescription(item)}</p>
+                      <h3 title={getTitle(item)} className="mt-3 line-clamp-2 text-lg font-black leading-7 text-[#004C5D]">{getTitle(item)}</h3>
+                      <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-500">{getDescription(item)}</p>
                       {(getOrganization(item) || item.date) && (
-                        <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-500">
+                        <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
                           {getOrganization(item) && <span className="inline-flex items-center gap-2"><Building2 size={14} />{getOrganization(item)}</span>}
                           {item.date && <span className="inline-flex items-center gap-2"><CalendarDays size={14} />{formatDate(item.date)}</span>}
                         </div>
                       )}
-                      <div className="mt-auto pt-6">
-                        <button type="button" onClick={() => setSelectedMediaItem({ ...item, category: "competitions" })} aria-haspopup="dialog" className="inline-flex items-center gap-5 rounded-full bg-[#007A94] px-6 py-3 text-sm font-black text-white transition-colors hover:bg-[#006176] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#007A94]">
+                      <div className="mt-auto pt-3">
+                        <button type="button" onClick={() => setSelectedMediaItem({ ...item, category: "competitions" })} aria-haspopup="dialog" className="inline-flex items-center gap-2 rounded-xl bg-[#007A94] px-4 py-2 text-xs font-black text-white transition-colors hover:bg-[#006176] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#007A94]">
                           {isRtl ? "اكتشف المسابقة أو الجائزة" : locale.startsWith("fr") ? "Découvrir le concours ou le prix" : "Explore the competition or award"}
                           <ExternalLink size={15} />
                         </button>

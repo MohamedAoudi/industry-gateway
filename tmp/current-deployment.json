@@ -1,17 +1,38 @@
 {
-  "release": "/home/aoudi/airip-release-20261221T090921Z",
+  "release": "/home/aoudi/airip-release-20261222T133825Z",
   "files": [
-    "frontend/src/i18n.js",
-    "frontend/src/User/pages/About/AboutSection.jsx",
-    "frontend/src/User/pages/Home/CoreGoals.css",
-    "frontend/src/User/pages/Home/CoreGoals.jsx"
+    "frontend/src/App.jsx",
+    "frontend/src/Admin/AdminLayout.jsx",
+    "frontend/src/components/BackToTop.jsx",
+    "frontend/src/components/Pagination.jsx",
+    "frontend/src/data/adminCommunityCopy.js",
+    "frontend/src/Routes/UserRoutes.jsx",
+    "frontend/src/User/components/UserHeader.jsx",
+    "frontend/src/User/pages/AdminCommunity/AdminCommunity.css",
+    "frontend/src/User/pages/AdminCommunity/AdminCommunity.jsx",
+    "frontend/src/User/pages/Home/Home.jsx",
+    "frontend/src/User/pages/MediaCenter/MediaCenterSection.jsx",
+    "frontend/src/User/pages/ResearchDatabase/ResearchDatabase.jsx",
+    "frontend/src/Admin/components/AdminSidebar.jsx",
+    "backend/app/Models/AdminComment.php",
+    "backend/app/Models/AdminPost.php",
+    "backend/app/Http/Controllers/AdminCommunityController.php",
+    "backend/app/Http/Middleware/EnsureAdministrator.php",
+    "backend/routes/api.php",
+    "backend/database/migrations/2026_12_22_000001_create_admin_community_tables.php"
   ],
   "existing": [
-    "frontend/src/i18n.js",
-    "frontend/src/User/pages/About/AboutSection.jsx",
-    "frontend/src/User/pages/Home/CoreGoals.css",
-    "frontend/src/User/pages/Home/CoreGoals.jsx",
+    "frontend/src/App.jsx",
+    "frontend/src/Admin/AdminLayout.jsx",
+    "frontend/src/components/Pagination.jsx",
+    "frontend/src/Routes/UserRoutes.jsx",
+    "frontend/src/User/components/UserHeader.jsx",
+    "frontend/src/User/pages/Home/Home.jsx",
+    "frontend/src/User/pages/MediaCenter/MediaCenterSection.jsx",
+    "frontend/src/User/pages/ResearchDatabase/ResearchDatabase.jsx",
+    "frontend/src/Admin/components/AdminSidebar.jsx",
+    "backend/routes/api.php",
     "frontend/dist/index.html"
   ],
-  "protected_count": 704
+  "protected_count": 703
 }
