@@ -82,6 +82,20 @@ Route::post('/companies/import-ai', [AICompanieController::class, 'importCompani
 // Routes privées (Nécessitent un Token valide dans le Header)
 Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureAccountIsActive::class])->group(function () {
 
+    Route::prefix('admin-community')->middleware([\App\Http\Middleware\EnsureAdministrator::class, 'throttle:120,1'])->group(function () {
+        $controller = \App\Http\Controllers\AdminCommunityController::class;
+        Route::get('/posts', [$controller, 'index']);
+        Route::post('/posts', [$controller, 'store'])->middleware('throttle:30,1');
+        Route::patch('/posts/{post}', [$controller, 'update']);
+        Route::delete('/posts/{post}', [$controller, 'destroy']);
+        Route::get('/posts/{post}/image', [$controller, 'image']);
+        Route::put('/posts/{post}/like', [$controller, 'like']);
+        Route::delete('/posts/{post}/like', [$controller, 'unlike']);
+        Route::get('/posts/{post}/comments', [$controller, 'comments']);
+        Route::post('/posts/{post}/comments', [$controller, 'storeComment'])->middleware('throttle:30,1');
+        Route::delete('/posts/{post}/comments/{comment}', [$controller, 'destroyComment']);
+    });
+
     Route::get('/admin/users', [UserManagementController::class, 'index']);
     Route::post('/admin/users', [UserManagementController::class, 'store']);
     Route::put('/admin/users/{user}', [UserManagementController::class, 'update']);

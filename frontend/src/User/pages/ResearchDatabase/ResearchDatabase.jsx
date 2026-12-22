@@ -6,8 +6,6 @@ import {
   ArrowLeft,
   Check,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   Database,
   ExternalLink,
   FileBadge,
@@ -25,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import apiAdmin from "../../../api/apiAdmin";
+import Pagination from "../../../components/Pagination";
 import ExpertRegistrationPrompt from "../../components/ExpertRegistrationPrompt";
 import { databaseCategories as categoryConfig } from "../../../data/databaseCategories";
 
@@ -598,38 +597,8 @@ const ResearchDatabase = () => {
             </div>
           )}
 
-          {!loading && resultCount > pageSize && (
-            <nav className="mt-8 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" aria-label="Pagination">
-              <button
-                type="button"
-                disabled={currentPage === 1}
-                onClick={() => setCurrentPage((page) => page - 1)}
-                className="inline-flex h-10 items-center gap-1 rounded-xl border border-slate-200 px-3 text-sm font-bold text-slate-600 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <ChevronRight size={17} /> {t("interface.previous", { defaultValue: isRtl ? "السابق" : "Previous" })}
-              </button>
-              {Array.from(
-                { length: Math.min(5, totalPages) },
-                (_, index) => Math.min(Math.max(1, currentPage - 2), Math.max(1, totalPages - 4)) + index
-              ).map((page) => (
-                <button
-                  type="button"
-                  key={page}
-                  onClick={() => setCurrentPage(page)}
-                  className={`h-10 min-w-10 rounded-xl px-3 text-sm font-black ${page === currentPage ? "bg-[#00C9F2] text-white" : "border border-slate-200 bg-white text-slate-600 hover:border-[#63E1FA]"}`}
-                >
-                  {page}
-                </button>
-              ))}
-              <button
-                type="button"
-                disabled={currentPage === totalPages}
-                onClick={() => setCurrentPage((page) => page + 1)}
-                className="inline-flex h-10 items-center gap-1 rounded-xl border border-slate-200 px-3 text-sm font-bold text-slate-600 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {t("interface.next", { defaultValue: isRtl ? "التالي" : "Next" })} <ChevronLeft size={17} />
-              </button>
-            </nav>
+          {totalPages > 1 && (
+            <Pagination page={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} disabled={loading} showBoundaryButtons className="mt-8 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm" />
           )}
         </section>
       </main>

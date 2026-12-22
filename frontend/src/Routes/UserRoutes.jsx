@@ -16,6 +16,7 @@ import ProfilePage from '../User/pages/Profile/ProfilePage';
 import SiteSearchPage from '../User/pages/Search/SiteSearchPage';
 import CountryDatabase from '../User/pages/CountryDatabase/CountryDatabase';
 import ProtectedRoute from '../Authentification/ProtectedRoute';
+import AdminCommunity from '../User/pages/AdminCommunity/AdminCommunity';
 
 import Login from '../Authentification/Login'; 
 import Register from '../Authentification/Register';
@@ -39,6 +40,9 @@ const UserRoutes = () => (
       <Route path="faq" element={<FaqPage />} />
       <Route path="search" element={<SiteSearchPage />} />
       <Route path="countryDatabase" element={<CountryDatabase />} />
+      <Route element={<ProtectedRoute allowedRoles={['superviseur']} />}>
+        <Route path="admin-community" element={<AdminCommunity />} />
+      </Route>
       <Route element={<ProtectedRoute allowedRoles={['user', 'superviseur']} />}>
         <Route path="profile" element={<ProfilePage />} />
       </Route>

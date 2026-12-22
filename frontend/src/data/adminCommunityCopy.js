@@ -1,0 +1,43 @@
+const copy = {
+  ar: {
+    newPost: 'منشور جديد', latest: 'آخر المنشورات',
+    nav: 'فضاء الإدارة', title: 'فضاؤنا التفاعلي', subtitle: 'مساحة خاصة لتبادل الأفكار والمستجدات بين مشرفي البوابة.',
+    private: 'خاص بالأدمن فقط', compose: 'شنو الجديد؟ شارك فكرة أو مستجداً مع الفريق…', publish: 'نشر',
+    photo: 'إضافة صورة', removePhoto: 'إزالة الصورة', photoLimit: 'اختر صورة JPG أو PNG أو WebP بحجم لا يتجاوز 5 ميغابايت.',
+    like: 'إعجاب', liked: 'أعجبني', comment: 'تعليق', comments: 'تعليقات', reply: 'رد', replies: 'الردود',
+    writeComment: 'اكتب تعليقاً…', writeReply: 'اكتب رداً…', send: 'إرسال', edit: 'تعديل', save: 'حفظ', cancel: 'إلغاء',
+    delete: 'حذف', confirmPost: 'هل تريد حذف هذا المنشور وتعليقاته؟', confirmComment: 'هل تريد حذف هذا التعليق وردوده؟',
+    more: 'عرض المزيد', retry: 'إعادة المحاولة', empty: 'مازال ما كاين حتى منشور. كن أول من يشارك فكرة مع الفريق.',
+    error: 'تعذر إتمام العملية. أعد المحاولة.', loadError: 'تعذر تحميل المنشورات.', author: 'مشرف البوابة',
+    welcome: 'مرحباً بك في فضاء الإدارة', note: 'انشر المستجدات، تبادل الاقتراحات وتابع نقاشات الفريق في مكان واحد.',
+    image: 'صورة المنشور', imageError: 'تعذر تحميل الصورة', updated: 'تم التعديل', loading: 'جاري التحميل…',
+  },
+  fr: {
+    newPost: 'Nouvelle publication', latest: 'Dernières publications',
+    nav: 'Espace admin', title: 'Notre espace d’échange', subtitle: 'Un espace privé pour partager des idées et des nouvelles entre administrateurs.',
+    private: 'Réservé aux administrateurs', compose: 'Partagez une idée ou une nouvelle avec l’équipe…', publish: 'Publier',
+    photo: 'Ajouter une photo', removePhoto: 'Retirer la photo', photoLimit: 'Choisissez une image JPG, PNG ou WebP de 5 Mo maximum.',
+    like: 'J’aime', liked: 'J’aime', comment: 'Commenter', comments: 'commentaires', reply: 'Répondre', replies: 'Réponses',
+    writeComment: 'Écrivez un commentaire…', writeReply: 'Écrivez une réponse…', send: 'Envoyer', edit: 'Modifier', save: 'Enregistrer', cancel: 'Annuler',
+    delete: 'Supprimer', confirmPost: 'Supprimer cette publication et ses commentaires ?', confirmComment: 'Supprimer ce commentaire et ses réponses ?',
+    more: 'Voir plus', retry: 'Réessayer', empty: 'Aucune publication. Partagez votre première idée avec l’équipe.',
+    error: 'Impossible de terminer cette opération. Réessayez.', loadError: 'Impossible de charger les publications.', author: 'Administrateur',
+    welcome: 'Bienvenue dans l’espace admin', note: 'Partagez les actualités, échangez vos propositions et suivez les discussions de l’équipe.',
+    image: 'Image de la publication', imageError: 'Impossible de charger l’image', updated: 'Modifié', loading: 'Chargement…',
+  },
+  en: {
+    newPost: 'New post', latest: 'Latest posts',
+    nav: 'Admin community', title: 'Our shared space', subtitle: 'A private space for portal administrators to share ideas and updates.',
+    private: 'Administrators only', compose: 'Share an idea or an update with the team…', publish: 'Publish',
+    photo: 'Add photo', removePhoto: 'Remove photo', photoLimit: 'Choose a JPG, PNG or WebP image up to 5 MB.',
+    like: 'Like', liked: 'Liked', comment: 'Comment', comments: 'comments', reply: 'Reply', replies: 'Replies',
+    writeComment: 'Write a comment…', writeReply: 'Write a reply…', send: 'Send', edit: 'Edit', save: 'Save', cancel: 'Cancel',
+    delete: 'Delete', confirmPost: 'Delete this post and its comments?', confirmComment: 'Delete this comment and its replies?',
+    more: 'Load more', retry: 'Try again', empty: 'No posts yet. Share the first idea with the team.',
+    error: 'Could not complete the operation. Please try again.', loadError: 'Could not load posts.', author: 'Portal administrator',
+    welcome: 'Welcome to the admin community', note: 'Share updates, exchange suggestions and follow team discussions in one place.',
+    image: 'Post image', imageError: 'Could not load image', updated: 'Edited', loading: 'Loading…',
+  },
+};
+
+export const communityCopy = (language) => copy[language?.split('-')[0]] || copy.en;

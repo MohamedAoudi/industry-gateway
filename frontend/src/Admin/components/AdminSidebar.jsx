@@ -24,8 +24,10 @@ import {
   Sparkles,
   HandCoins,
   Factory,
+  MessagesSquare,
 } from "lucide-react";
 import { getPortalLogo, getPortalLogoAlt } from "../../User/assets/portalLogo";
+import { communityCopy } from "../../data/adminCommunityCopy";
 
 const NavItem = ({
   icon,
@@ -173,6 +175,13 @@ const AdminSidebar = () => {
       icon: <Briefcase />,
       label: t("footer.add_request"),
       path: "/admin/offers",
+    },
+
+    {
+      id: "admin_community",
+      icon: <MessagesSquare />,
+      label: communityCopy(i18n.language).nav,
+      path: "/admin-community",
     },
 
     {

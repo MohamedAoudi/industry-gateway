@@ -7,10 +7,11 @@ import {
   Zap, Database, LogOut, User, Layers, Info, Handshake, Library,
   Presentation, Megaphone, Microscope,
   GraduationCap, FlaskConical, Workflow, FileBadge, UsersRound, HandCoins, Factory,
-  Newspaper, Mail, CircleHelp, LayoutDashboard
+  Newspaper, Mail, CircleHelp, LayoutDashboard, MessagesSquare
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useSearchPopup } from "./SearchPopup";
+import { communityCopy } from "../../data/adminCommunityCopy";
 
 import aidsmoLogo from '../assets/images/logos/aidsmo_logo.png';
 import { getPortalLogo, getPortalLogoAlt } from '../assets/portalLogo';
@@ -134,17 +135,18 @@ const UserHeader = () => {
       const role = localStorage.getItem('role');
       const prenom = localStorage.getItem('prenomUtilisateur');
       const nom = localStorage.getItem('nomUtilisateur');
-      setIsLoggedIn(!!role);
+      setIsLoggedIn(!!localStorage.getItem('auth_token') && !!role);
       setUserRole(role || "");
       setUserData({ prenom: prenom || "", nom: nom || "" });
     };
 
     checkAuth();
+    window.addEventListener('storage', checkAuth);
     const handleScroll = () => setIsScrolled(window.scrollY > 40);
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    return () => { window.removeEventListener("scroll", handleScroll); window.removeEventListener('storage', checkAuth); };
+  }, [pathname]);
 
   const handleLogout = () => {
     localStorage.clear();
@@ -252,6 +254,7 @@ const UserHeader = () => {
               {t("menu.media_center")}
             </HeaderLink>
 
+            {isLoggedIn && userRole === "superviseur" && <HeaderLink to="/admin-community" className="flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 text-[13px] font-bold text-slate-700 transition-all hover:bg-[#ECFCFF] hover:text-[#007A94]"><MessagesSquare size={15} className="text-[#00C9F2]" />{communityCopy(i18n.language).nav}</HeaderLink>}
             <HeaderLink to="/faq" className="flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-[13px] font-bold text-slate-700 transition-all hover:bg-[#ECFCFF] hover:text-[#007A94]">
               <CircleHelp size={15} className="text-[#00C9F2]" />
               {t("footer.faq")}
@@ -407,6 +410,7 @@ const UserHeader = () => {
           </HeaderLink>
           {isLoggedIn && (
             <>
+              {userRole === "superviseur" && <HeaderLink onClick={() => setIsMobileMenuOpen(false)} to="/admin-community" className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold text-[#007A94] hover:bg-[#ECFCFF]"><MessagesSquare size={17} />{communityCopy(i18n.language).nav}</HeaderLink>}
               <HeaderLink onClick={() => setIsMobileMenuOpen(false)} to="/profile" className="mt-2 flex items-center gap-3 rounded-xl bg-[#ECFCFF] px-4 py-3 text-sm font-bold text-[#006176]">
                 <User size={17} />
                 {t("menu.profile")}

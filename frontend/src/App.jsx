@@ -20,6 +20,7 @@ import { Routes, Route } from "react-router-dom";
 import UserRoutes from "./Routes/UserRoutes";
 import AdminRoutes from "./Routes/AdminRoutes";
 import ScrollToTop from './ScrollToTop'; 
+import BackToTop from './components/BackToTop';
 
 const App = () => {
   return (
@@ -30,6 +31,7 @@ const App = () => {
         <Route path="/*" element={<UserRoutes />} />
         <Route path="/admin/*" element={<AdminRoutes />} />
       </Routes>
+      <BackToTop />
     </>
   );
 };

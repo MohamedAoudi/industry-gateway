@@ -10,7 +10,7 @@ const AdminLayout = () => {
       <AdminSidebar />
       <div className="flex-1 flex flex-col overflow-hidden">
         <AdminHeader />
-        <main className="flex-1 overflow-x-hidden overflow-y-auto p-6 custom-scrollbar">
+        <main data-page-scroll className="flex-1 overflow-x-hidden overflow-y-auto p-6 custom-scrollbar">
           <Outlet /> {/* Les pages Admin s'afficheront ici */}
         </main>
         {/* <Footer /> */}
